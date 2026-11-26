@@ -22,7 +22,7 @@ export const BOOKING_PATHS = {
   createOrder: '/services/integration/api/order/v3/create-order',
   unbookedOrders: '/services/integration/api/order/v2/get-unbooked-orders',
   cancelOrder: '/services/integration/api/order/v1/cancel-order',
-  airwayBill: '/services/integration/api/order/v1/getinvoice',
+    airwayBill: '/services/integration/api/order/v1/get-invoice',
   loadSheet: '/services/integration/api/order/v2/generate-load-sheet',
 } as const;
 
