@@ -2,8 +2,12 @@ import type { Request, Response } from 'express';
 import { actorFrom } from '../../../middleware/requireAdmin.js';
 import { parseOrThrow } from '../../../middleware/validate.js';
 import * as postexService from './postex.service.js';
-import { integrationLogQuerySchema, type CancelBookingInput, type LoadSheetInput, type MatchCityInput, type PostexSettingsInput } from './postex.validation.js';
+import { integrationLogQuerySchema, type CancelBookingInput, type LoadSheetInput, type MatchCityInput, type PostexSettingsInput, type ShipperAdviceInput } from './postex.validation.js';
 import * as bookingService from './postexBooking.service.js';
+import * as trackingService from './postexTracking.service.js';
+import { runPostexTrackingOnce } from '../../../jobs/scheduler.js';
+
+
 
 export async function status(_req: Request, res: Response): Promise<void> {
   res.json({ success: true, postex: await postexService.postexStatus() });
@@ -60,4 +64,28 @@ export async function loadSheet(req: Request, res: Response): Promise<void> {
 
 export async function citySuggestions(_req: Request, res: Response): Promise<void> {
   res.json({ success: true, ...(await bookingService.citySuggestions()) });
+}
+
+
+// ── Tracking (20C) ────────────────────────────────────
+
+export async function track(req: Request<OrderParams>, res: Response): Promise<void> {
+  res.json({ success: true, ...(await trackingService.trackOne(req.params.id, actorFrom(req))) });
+}
+
+export async function syncTracking(_req: Request, res: Response): Promise<void> {
+  const summary = await runPostexTrackingOnce('admin');
+  if (!summary) {
+    res.status(409).json({ success: false, message: 'A PostEx tracking check is already running. Try again in a minute.' });
+    return;
+  }
+  res.json({ success: true, summary });
+}
+
+export async function shipperAdvice(req: Request<OrderParams>, res: Response): Promise<void> {
+  res.json({ success: true, ...(await trackingService.saveShipperAdvice(req.params.id, req.body as ShipperAdviceInput, actorFrom(req))) });
+}
+
+export async function attention(_req: Request, res: Response): Promise<void> {
+  res.json({ success: true, ...(await trackingService.attentionList()) });
 }

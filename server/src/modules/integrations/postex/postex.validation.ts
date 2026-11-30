@@ -22,6 +22,13 @@ export const integrationLogQuerySchema = z.strictObject({
   order: z.string().trim().max(30).optional(), // order number
   ...paginationQuery,
 });
+// After a failed delivery attempt: tell PostEx to try again or send the parcel back (20C)
+export const shipperAdviceSchema = z.strictObject({
+  decision: z.enum(['retry', 'return'], 'Decision must be retry or return'),
+  remarks: z.string('Write a short note for PostEx').trim().min(3, 'Write a short note for PostEx').max(300),
+});
+
+export type ShipperAdviceInput = z.infer<typeof shipperAdviceSchema>;
 
 // Cancel a PostEx booking before pickup (20B)
 export const cancelBookingSchema = z.strictObject({

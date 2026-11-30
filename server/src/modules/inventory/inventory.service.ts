@@ -291,7 +291,7 @@ export async function adjustStock(
           quantityRemaining: isIncrease ? input.quantity : -input.quantity,
         },
       },
-      { session, new: true },
+      { session, returnDocument: "after" },
     );
 
     if (!batch) {

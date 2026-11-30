@@ -54,7 +54,7 @@ async function writeOffExpiredBatches(
       const updated = await Batch.findOneAndUpdate(
         { _id: batch._id, status: "active", quantityRemaining: quantity },
         { $set: { quantityRemaining: 0, status: "written_off" } },
-        { session, new: true },
+        { session, returnDocument: "after" },
       );
       if (!updated) return false;
 

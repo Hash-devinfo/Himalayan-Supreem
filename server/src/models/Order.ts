@@ -23,7 +23,10 @@ import {
   type RemittanceStatus,
   type ReturnDecision,
 } from "../constants/enums.js";
-
+import {
+  TRACKING_EVENTS,
+  type TrackingEvent,
+} from "../constants/postexTracking.js";
 // ── Types ─────────────────────────────────────────────
 
 export interface OrderAddress {
@@ -145,7 +148,16 @@ export interface OrderBooking {
   cancelledAt?: Date;
   error?: string;
 }
-
+// What PostEx last said about the parcel (Phase 20C)
+export interface CourierTracking {
+  status?: string; // PostEx's own words, e.g. "Out For Delivery"
+  event?: TrackingEvent; // what it means for us
+  history: string[]; // PostEx's status messages, oldest first
+  checkedAt?: Date;
+  changedAt?: Date; // when the status last changed
+  error?: string; // the last check failed
+  advice?: { decision: "retry" | "return"; remarks: string; at: Date }; // shipper advice sent to PostEx
+}
 export interface OrderFulfillment {
   courier?: Courier;
   trackingNumber?: string;
@@ -154,6 +166,7 @@ export interface OrderFulfillment {
   failedAt?: Date;
   failureReason?: string;
   booking?: OrderBooking;
+  courierTracking?: CourierTracking;
   returnedAt?: Date;
   returnDecision?: ReturnDecision;
   courierFee?: number;
@@ -351,6 +364,28 @@ const bookingSchema = new Schema<OrderBooking>(
   { _id: false },
 );
 
+const courierTrackingSchema = new Schema<CourierTracking>(
+  {
+    status: { type: String, trim: true, maxlength: 100 },
+    event: { type: String, enum: TRACKING_EVENTS },
+    history: { type: [String], default: [] },
+    checkedAt: { type: Date },
+    changedAt: { type: Date },
+    error: { type: String, maxlength: 500 },
+    advice: {
+      type: new Schema(
+        {
+          decision: { type: String, enum: ["retry", "return"], required: true },
+          remarks: { type: String, maxlength: 300, required: true },
+          at: { type: Date, required: true },
+        },
+        { _id: false },
+      ),
+    },
+  },
+  { _id: false },
+);
+
 const fulfillmentSchema = new Schema<OrderFulfillment>(
   {
     courier: { type: String, enum: COURIERS },
@@ -363,6 +398,7 @@ const fulfillmentSchema = new Schema<OrderFulfillment>(
     returnDecision: { type: String, enum: RETURN_DECISIONS },
     courierFee: rupees,
     booking: { type: bookingSchema },
+    courierTracking: { type: courierTrackingSchema },
     codCharge: rupees,
     packagingCost: rupees,
   },
@@ -440,7 +476,10 @@ orderSchema.index({ customer: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ "customerSnapshot.phone": 1 });
 orderSchema.index({ "fulfillment.trackingNumber": 1 }, { sparse: true });
-orderSchema.index({ 'fulfillment.booking.trackingNumber': 1 }, { sparse: true });
+orderSchema.index(
+  { "fulfillment.booking.trackingNumber": 1 },
+  { sparse: true },
+);
 
 const Order = model<IOrder>("Order", orderSchema);
 

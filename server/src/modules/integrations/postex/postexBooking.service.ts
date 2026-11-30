@@ -102,7 +102,7 @@ async function markBooked(order: OrderDocument, trackingNumber: string, actor: A
       $set: { 'fulfillment.booking.status': 'booked', 'fulfillment.booking.trackingNumber': trackingNumber, 'fulfillment.booking.bookedAt': new Date() },
       $unset: { 'fulfillment.booking.error': '' },
     },
-    { new: true }
+    { returnDocument: "after" }
   )
     .select('orderNumber fulfillment.booking')
     .lean();
@@ -239,7 +239,7 @@ export async function cancelBooking(idOrNumber: string, input: CancelBookingInpu
   const updated = await Order.findOneAndUpdate(
     { _id: order._id, 'fulfillment.booking.trackingNumber': booking.trackingNumber },
     { $set: { 'fulfillment.booking.status': 'cancelled', 'fulfillment.booking.cancelledAt': new Date(), 'fulfillment.booking.error': input.reason } },
-    { new: true }
+    { returnDocument: "after" }
   )
     .select('orderNumber fulfillment.booking')
     .lean();

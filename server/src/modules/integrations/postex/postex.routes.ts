@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireAdmin } from '../../../middleware/requireAdmin.js';
 import { validateBody } from '../../../middleware/validate.js';
 import * as postexController from './postex.controller.js';
-import { cancelBookingSchema, loadSheetSchema, matchCitySchema, postexSettingsSchema } from './postex.validation.js';
+import { cancelBookingSchema, loadSheetSchema, matchCitySchema, postexSettingsSchema, shipperAdviceSchema } from './postex.validation.js';
 
 // Admin: /api/admin/integrations/postex
 export const postexAdminRoutes = Router();
@@ -22,3 +22,10 @@ postexAdminRoutes.post('/orders/:id/book', postexController.book);
 postexAdminRoutes.post('/orders/:id/cancel-booking', validateBody(cancelBookingSchema), postexController.cancelBooking);
 postexAdminRoutes.get('/orders/:id/airway-bill', postexController.airwayBill);
 postexAdminRoutes.post('/load-sheet', validateBody(loadSheetSchema), postexController.loadSheet);
+
+
+// Tracking (20C)
+postexAdminRoutes.get('/attention', postexController.attention);
+postexAdminRoutes.post('/sync-tracking', postexController.syncTracking);
+postexAdminRoutes.post('/orders/:id/track', postexController.track);
+postexAdminRoutes.post('/orders/:id/shipper-advice', validateBody(shipperAdviceSchema), postexController.shipperAdvice);
