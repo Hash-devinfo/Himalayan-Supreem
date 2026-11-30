@@ -93,3 +93,76 @@ export async function deleteImage(publicId: string): Promise<boolean> {
     return false;
   }
 }
+
+// ── Private images (Phase 21: certificates) ───────────
+// Stored as "authenticated": the file has no public link. Our server asks Cloudinary for a
+// watermarked copy with a signed link and passes the picture on; the link never reaches customers.
+
+export interface StoredPrivateImage {
+  publicId: string;
+  width: number;
+  height: number;
+  bytes: number;
+  format: string;
+}
+
+export async function uploadPrivateImage(file: Buffer, options: { folder: string }): Promise<StoredPrivateImage> {
+  setup();
+  const folder = `${env.cloudinary!.folder}/${options.folder}`;
+  const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        type: 'authenticated',
+        resource_type: 'image',
+        allowed_formats: ['jpg', 'png', 'webp'],
+        unique_filename: true,
+        overwrite: false,
+        transformation: [{ width: 3000, height: 3000, crop: 'limit' }], // keeps small print readable
+      },
+      (error, uploaded) => (error || !uploaded ? reject(error ?? new Error('Upload failed')) : resolve(uploaded))
+    );
+    stream.end(file);
+  }).catch((error: unknown) => {
+    const message = (error as { message?: string }).message ?? 'unknown error';
+    throw new AppError(`The certificate could not be uploaded. Please try again. (${message.slice(0, 120)})`, 502);
+  });
+  return { publicId: result.public_id, width: result.width, height: result.height, bytes: result.bytes, format: result.format };
+}
+
+// The picture with the watermark written across it, as bytes (for our server to send on)
+export async function fetchWatermarkedImage(publicId: string, options: { watermark: string; width: number }): Promise<{ data: Buffer; contentType: string }> {
+  setup();
+  const url = cloudinary.url(publicId, {
+    type: 'authenticated',
+    sign_url: true,
+    secure: true,
+    transformation: [
+      { width: options.width, crop: 'limit' },
+      {
+        overlay: { font_family: 'Arial', font_size: 56, font_weight: 'bold', text: options.watermark },
+        color: '#7f7f7f',
+        opacity: 35,
+        angle: -30,
+        flags: 'tiled',
+      },
+      { fetch_format: 'jpg', quality: 'auto' },
+    ],
+  });
+  const response = await fetch(url, { signal: AbortSignal.timeout(15_000) }).catch((error: unknown) => {
+    throw new AppError(`The certificate could not be loaded. Please try again. (${(error as Error).message})`, 502);
+  });
+  if (!response.ok) throw new AppError(`The certificate could not be loaded (Cloudinary ${response.status}). Please try again.`, 502);
+  return { data: Buffer.from(await response.arrayBuffer()), contentType: response.headers.get('content-type') ?? 'image/jpeg' };
+}
+
+export async function deletePrivateImage(publicId: string): Promise<boolean> {
+  try {
+    setup();
+    const result = (await cloudinary.uploader.destroy(publicId, { resource_type: 'image', type: 'authenticated', invalidate: true })) as { result?: string };
+    return result.result === 'ok' || result.result === 'not found';
+  } catch (error) {
+    console.error(`Could not delete certificate image ${publicId} from Cloudinary:`, (error as Error).message);
+    return false;
+  }
+}

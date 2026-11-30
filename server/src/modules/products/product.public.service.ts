@@ -14,6 +14,7 @@ import {
   liveSaleRules,
   type PublicSale,
 } from "../promotions/salePrice.js";
+import { publicCertificatesForProduct } from "../certificates/certificate.service.js";
 
 // ── Public shapes: exactly what customers are allowed to see ──
 
@@ -57,6 +58,8 @@ export interface PublicProductDetail extends Omit<
   seo?: { title?: string; description?: string };
   variants: PublicVariant[];
   sale?: PublicSale;
+  // View-only certificates (Phase 21): each viewUrl works for a few minutes
+  certificates: Awaited<ReturnType<typeof publicCertificatesForProduct>>;
 }
 
 export interface SizeOption {
@@ -295,6 +298,7 @@ export async function getPublicProductBySlug(
     ]),
   );
   const firstSale = [...saleByVariant.values()].find(Boolean);
+  const certificates = await publicCertificatesForProduct(product._id, product.certificates);
   return {
     id: product._id.toString(),
     name: product.name,
@@ -333,6 +337,7 @@ export async function getPublicProductBySlug(
       batch: batchByVariant.get(variant._id.toString()),
     })),
     sale: firstSale?.sale,
+    certificates,
   };
 }
 
