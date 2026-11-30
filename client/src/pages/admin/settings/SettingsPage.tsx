@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ArrowUpRight, Bell, FileText, Truck } from 'lucide-react';
 import Skeleton from '../../../components/ui/Skeleton';
 import { Panel, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
+import StoreLogoPanel from '../../../features/admin/settings/StoreLogoPanel';
 import { useSettings } from '../../../features/admin/settings/queries';
 import {
   OrdersDeliveryForm,
@@ -53,8 +54,9 @@ export default function SettingsPage() {
         <>
           {/* key: a section restarts from the saved values only when its own values change,
               so saving one section never wipes unsaved edits in another */}
+                   <StoreLogoPanel logo={query.data.settings.store.logo} storeName={query.data.settings.store.name} />
           <StoreDetailsForm
-            key={JSON.stringify(query.data.settings.store)}
+            key={JSON.stringify({ ...query.data.settings.store, logo: undefined })}
             settings={query.data.settings}
             savedNotice={noticeFor('store')}
             onSaved={onSaved('store')}
