@@ -105,7 +105,21 @@ export const listBatchesQuerySchema = z.object({
 
 export const expiringQuerySchema = z.object({
   days: z.coerce.number().int().min(1).max(365).default(60),
+  includeDismissed: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
 });
+
+// B4: ?includeDismissed=true also lists the alerts the admin dismissed
+export const alertListQuerySchema = z.object({
+  includeDismissed: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
+});
+
+// B4: dismiss an alert ("seen, dealt with"), optionally only for a few days
+export const dismissAlertSchema = z.strictObject({
+  note: optionalText("Note", 300).optional(),
+  snoozeDays: z.number("Snooze days must be a number").int().min(1, "At least 1 day").max(90, "At most 90 days").optional(),
+});
+
+export type DismissAlertInput = z.infer<typeof dismissAlertSchema>;
 
 export const movementsQuerySchema = z.object({
   variant: objectId("Variant").optional(),

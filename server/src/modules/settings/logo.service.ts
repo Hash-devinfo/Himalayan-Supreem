@@ -43,6 +43,6 @@ export async function publicStoreInfo() {
     email: store.email ?? null,
     whatsappNumber: store.whatsappNumber ? formatPkMobile(store.whatsappNumber) : null,
     whatsappLink: store.whatsappNumber ? `https://wa.me/${store.whatsappNumber.replace('+', '')}` : null,
-    supportHours: store.supportHours ?? null,
+    supportHours: store.supportHours || null,
   };
 }

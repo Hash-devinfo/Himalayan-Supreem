@@ -382,7 +382,10 @@ export async function listMovements(
 // ── Alerts ────────────────────────────────────────────
 
 export interface ExpiryAlert {
+  alertId: string; // B4: stable ID, used to open or dismiss the alert
   batchId: string;
+  productId: string;
+  variantId: string;
   batchNumber: string;
   product: string;
   sku: string;
@@ -409,14 +412,17 @@ export async function getExpiryAlerts(
 
   const batches = await Batch.find(filter)
     .populate<{
-      variant: { sku: string; label: string };
+      variant: { _id: Types.ObjectId; sku: string; label: string };
     }>("variant", "sku label")
-    .populate<{ product: { name: string } }>("product", "name")
+    .populate<{ product: { _id: Types.ObjectId; name: string } }>("product", "name")
     .sort({ expiryDate: 1 });
 
   const alerts = batches.map((batch) => ({
     alert: {
+      alertId: expiryAlertId(batch.id, isPastSellCutoff(batch.expiryDate, now)),
       batchId: batch.id,
+      productId: batch.product ? String(batch.product._id) : "",
+      variantId: batch.variant ? String(batch.variant._id) : "",
       batchNumber: batch.batchNumber,
       product: batch.product?.name ?? "(deleted product)",
       sku: batch.variant?.sku ?? "",
@@ -435,7 +441,18 @@ export async function getExpiryAlerts(
   };
 }
 
+// B4: alert IDs. A batch that stops selling gets a new ID, so a dismissed "expiring soon"
+// alert comes back once the batch has actually stopped selling.
+export function expiryAlertId(batchId: string, stopped: boolean): string {
+  return `expiry-${batchId}-${stopped ? "stopped" : "expiring"}`;
+}
+
+export function lowStockAlertId(variantId: string): string {
+  return `lowstock-${variantId}`;
+}
+
 export interface LowStockAlert {
+  alertId: string;
   variantId: string;
   productId: string;
   product: string;
@@ -473,6 +490,7 @@ export async function getLowStockAlerts(): Promise<LowStockAlert[]> {
       (variant) => variant.product && variant.product.status !== "archived",
     )
     .map((variant) => ({
+      alertId: lowStockAlertId(variant.id),
       variantId: variant.id,
       productId: variant.product._id.toString(),
       product: variant.product.name,

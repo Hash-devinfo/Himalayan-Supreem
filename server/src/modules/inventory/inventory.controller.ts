@@ -1,12 +1,15 @@
 import type { Request, Response } from 'express';
 import * as inventoryService from './inventory.service.js';
+import * as alertsService from './alerts.service.js';
 import { actorFrom } from '../../middleware/requireAdmin.js';
 import { parseOrThrow } from '../../middleware/validate.js';
 import {
+  alertListQuerySchema,
   expiringQuerySchema,
   listBatchesQuerySchema,
   movementsQuerySchema,
   type AdjustStockInput,
+  type DismissAlertInput,
   type ReceiveBatchInput,
   type UpdateBatchInput,
 } from './inventory.validation.js';
@@ -56,14 +59,30 @@ export async function listMovements(req: Request, res: Response): Promise<void> 
 }
 
 export async function expiryAlerts(req: Request, res: Response): Promise<void> {
-  const { days } = parseOrThrow(expiringQuerySchema, req.query);
-  const alerts = await inventoryService.getExpiryAlerts(days);
+  const { days, includeDismissed } = parseOrThrow(expiringQuerySchema, req.query);
+  const alerts = await alertsService.expiryAlertsWithDismissals(days, includeDismissed);
   res.json({ success: true, days, ...alerts });
 }
 
-export async function lowStockAlerts(_req: Request, res: Response): Promise<void> {
-  const items = await inventoryService.getLowStockAlerts();
-  res.json({ success: true, items });
+export async function lowStockAlerts(req: Request, res: Response): Promise<void> {
+  const { includeDismissed } = parseOrThrow(alertListQuerySchema, req.query);
+  res.json({ success: true, ...(await alertsService.lowStockAlertsWithDismissals(includeDismissed)) });
+}
+
+// ── One alert (B4): open, dismiss, bring back ─────────
+
+type AlertParams = { alertId: string };
+
+export async function getAlert(req: Request<AlertParams>, res: Response): Promise<void> {
+  res.json({ success: true, ...(await alertsService.getAlert(req.params.alertId)) });
+}
+
+export async function dismissAlert(req: Request<AlertParams>, res: Response): Promise<void> {
+  res.json({ success: true, ...(await alertsService.dismissAlert(req.params.alertId, req.body as DismissAlertInput, actorFrom(req))) });
+}
+
+export async function restoreAlert(req: Request<AlertParams>, res: Response): Promise<void> {
+  res.json({ success: true, ...(await alertsService.restoreAlert(req.params.alertId, actorFrom(req))) });
 }
 
 

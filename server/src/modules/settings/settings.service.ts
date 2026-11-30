@@ -26,6 +26,15 @@ export async function updateSettings(input: UpdateSettingsInput, actor: ActorCon
     for (const [key, value] of Object.entries(input.store)) {
       if (value === undefined) continue;
       const current = settings.store[key as keyof typeof settings.store];
+      // null means "clear it": remove the value (e.g. no store email any more)
+      if (value === null) {
+        if (current !== undefined && current !== null && current !== '') {
+          before[`store.${key}`] = current;
+          after[`store.${key}`] = null;
+          settings.set(`store.${key}`, undefined);
+        }
+        continue;
+      }
       if (current !== value) {
         before[`store.${key}`] = current ?? null;
         after[`store.${key}`] = value;

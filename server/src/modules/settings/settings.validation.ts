@@ -15,6 +15,10 @@ export const pkMobile = (label: string) =>
       return normalized;
     });
 
+// A store detail the admin can remove: null or an empty box both mean "clear it".
+const clearable = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? null : value), schema.nullable());
+
 const wholeDays = (label: string, min: number, max: number) =>
   z
     .number(`${label} must be a number`)
@@ -27,9 +31,9 @@ export const updateSettingsSchema = z
     store: z
       .strictObject({
         name: z.string().trim().min(2, 'Store name must be at least 2 characters').max(80).optional(),
-        email: z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address')).optional(),
-        whatsappNumber: pkMobile('WhatsApp number').optional(),
-        supportHours: optionalText('Support hours', 120).optional(),
+        email: clearable(z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address'))).optional(),
+        whatsappNumber: clearable(pkMobile('WhatsApp number')).optional(),
+        supportHours: clearable(optionalText('Support hours', 120)).optional(),
       })
       .optional(),
     orderPrefix: z
