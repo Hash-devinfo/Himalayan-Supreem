@@ -29,3 +29,7 @@ postexAdminRoutes.get('/attention', postexController.attention);
 postexAdminRoutes.post('/sync-tracking', postexController.syncTracking);
 postexAdminRoutes.post('/orders/:id/track', postexController.track);
 postexAdminRoutes.post('/orders/:id/shipper-advice', validateBody(shipperAdviceSchema), postexController.shipperAdvice);
+
+// Payments (20D)
+postexAdminRoutes.post('/sync-payments', postexController.syncPayments);
+postexAdminRoutes.post('/orders/:id/payment-status', postexController.paymentStatus);

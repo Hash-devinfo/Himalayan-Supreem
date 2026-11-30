@@ -46,3 +46,8 @@ export const STUCK_ALERT_DAYS = 7; // shipped, no new status from PostEx
 export const TRACKING_HISTORY_MAX = 20; // PostEx status messages kept per order
 export const TRACKING_SYNC_MAX = 200; // parcels checked per run
 export const TRACKING_SYNC_CRON = '20 */2 * * *'; // every 2 hours, at :20 (PKT)
+// Phase 20D: PostEx payments (COD paid out to the store)
+export const PAYMENT_ALERT_DAYS = 14; // PLACEHOLDER: delivered this long ago and PostEx has not paid yet
+export const PAYMENT_LOOKBACK_DAYS = 90; // payment checks stop after this many days (the order stays an alert)
+export const PAYMENT_SYNC_MAX = 200; // parcels checked per run
+export const PAYMENT_SYNC_CRON = '40 6 * * *'; // every day at 06:40 (PKT)

@@ -1,9 +1,10 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import { PKT_TIME_ZONE } from '../utils/dates.js';
 import { runDailyInventoryCheck, type DailyInventorySummary } from './dailyInventory.job.js';
-import { TRACKING_SYNC_CRON } from '../constants/postexTracking.js';
+import { PAYMENT_SYNC_CRON, TRACKING_SYNC_CRON } from '../constants/postexTracking.js';
 import { isPostexConfigured } from '../providers/couriers/postex/postexClient.js';
 import { syncAllTracking, type TrackingSyncSummary } from '../modules/integrations/postex/postexTracking.service.js';
+import { syncAllPayments, type PaymentSyncSummary } from '../modules/integrations/postex/postexPayments.service.js';
 // Shared by the schedule and the "run now" admin route, so two runs never overlap.
 let running = false;
 
@@ -47,6 +48,24 @@ export async function runPostexTrackingOnce(trigger: string): Promise<TrackingSy
   }
 }
 
+// PostEx payments (20D): its own flag too
+let paymentsRunning = false;
+
+export async function runPostexPaymentsOnce(trigger: string): Promise<PaymentSyncSummary | null> {
+  if (paymentsRunning) {
+    console.log(`[jobs] PostEx payment check skipped (${trigger}): already running`);
+    return null;
+  }
+  paymentsRunning = true;
+  try {
+    const summary = await syncAllPayments();
+    console.log(`[jobs] PostEx payment check done (${trigger}):`, summary);
+    return summary;
+  } finally {
+    paymentsRunning = false;
+  }
+}
+
 const tasks: ScheduledTask[] = [];
 
 export function startScheduler(): void {
@@ -72,9 +91,19 @@ export function startScheduler(): void {
         { timezone: PKT_TIME_ZONE, name: 'postex-tracking', noOverlap: true }
       )
     );
+    // PostEx payments once a day (20D)
+    tasks.push(
+      cron.schedule(
+        PAYMENT_SYNC_CRON,
+        () => {
+          runPostexPaymentsOnce('schedule').catch((error: unknown) => console.error('[jobs] PostEx payment check failed (schedule):', error));
+        },
+        { timezone: PKT_TIME_ZONE, name: 'postex-payments', noOverlap: true }
+      )
+    );
   }
 
-  console.log(`[jobs] Scheduler started: daily inventory check at 00:05 PKT${isPostexConfigured() ? '; PostEx tracking every 2 hours' : ''}`);
+  console.log(`[jobs] Scheduler started: daily inventory check at 00:05 PKT${isPostexConfigured() ? '; PostEx tracking every 2 hours; PostEx payments daily at 06:40' : ''}`);
 }
 
 export function stopScheduler(): void {

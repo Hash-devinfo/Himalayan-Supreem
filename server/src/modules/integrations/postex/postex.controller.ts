@@ -5,7 +5,8 @@ import * as postexService from './postex.service.js';
 import { integrationLogQuerySchema, type CancelBookingInput, type LoadSheetInput, type MatchCityInput, type PostexSettingsInput, type ShipperAdviceInput } from './postex.validation.js';
 import * as bookingService from './postexBooking.service.js';
 import * as trackingService from './postexTracking.service.js';
-import { runPostexTrackingOnce } from '../../../jobs/scheduler.js';
+import * as paymentService from './postexPayments.service.js';
+import { runPostexPaymentsOnce, runPostexTrackingOnce } from '../../../jobs/scheduler.js';
 
 
 
@@ -88,4 +89,18 @@ export async function shipperAdvice(req: Request<OrderParams>, res: Response): P
 
 export async function attention(_req: Request, res: Response): Promise<void> {
   res.json({ success: true, ...(await trackingService.attentionList()) });
+}
+// ── Payments (20D) ────────────────────────────────────
+
+export async function paymentStatus(req: Request<OrderParams>, res: Response): Promise<void> {
+  res.json({ success: true, ...(await paymentService.paymentOne(req.params.id, actorFrom(req))) });
+}
+
+export async function syncPayments(_req: Request, res: Response): Promise<void> {
+  const summary = await runPostexPaymentsOnce('admin');
+  if (!summary) {
+    res.status(409).json({ success: false, message: 'A PostEx payment check is already running. Try again in a minute.' });
+    return;
+  }
+  res.json({ success: true, summary });
 }

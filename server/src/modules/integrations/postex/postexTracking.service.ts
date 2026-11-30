@@ -1,5 +1,6 @@
 import mongoose, { isValidObjectId } from 'mongoose';
 import {
+  PAYMENT_ALERT_DAYS,
   PICKED_UP_EVENTS,
   PICKUP_ALERT_DAYS,
   STUCK_ALERT_DAYS,
@@ -16,6 +17,7 @@ import { recordAudit, type ActorContext } from '../../audit/audit.service.js';
 import { deliverOrder, failDelivery, shipOrder } from '../../orders/fulfillment.service.js';
 import { statusLabel } from '../../orders/orderStatus.js';
 import type { ShipperAdviceInput } from './postex.validation.js';
+import { applyPostexCharges, type PostexChargeFields } from './postexCharges.js';
 
 // Phase 20C: read PostEx's parcel status and move orders forward by themselves:
 //   booked + picked up   -> Shipped   (the customer gets the "shipped" message)
@@ -30,7 +32,7 @@ export const TRACKING_PATHS = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAUSE_BETWEEN_CALLS_MS = 300; // be gentle with PostEx during a sync
 
-type TrackingDist = {
+type TrackingDist = PostexChargeFields & {
   transactionStatus?: string;
   transactionStatusHistory?: { transactionStatusMessage?: string; transactionStatusMessageCode?: string }[];
 };
@@ -134,6 +136,8 @@ async function trackOrder(order: OrderDocument, actor: ActorContext): Promise<{ 
       $unset: { 'fulfillment.courierTracking.error': '' },
     }
   );
+  // PostEx's fee and tax for this parcel (20D): used by the profit report
+  await applyPostexCharges(order._id, dist);
 
   try {
     const applied = await applyEvent(order, event, postexStatus, actor);
@@ -235,7 +239,16 @@ export async function saveShipperAdvice(idOrNumber: string, input: ShipperAdvice
 
 // ── Dashboard: PostEx parcels that need the admin ─────
 
-export type AttentionReason = 'attempted' | 'under_review' | 'check_status' | 'returned' | 'not_picked_up' | 'no_movement' | 'tracking_error';
+export type AttentionReason =
+  | 'attempted'
+  | 'under_review'
+  | 'check_status'
+  | 'returned'
+  | 'not_picked_up'
+  | 'no_movement'
+  | 'tracking_error'
+  | 'payment_overdue'
+  | 'payment_error';
 
 const ATTENTION_TEXT: Record<AttentionReason, string> = {
   attempted: 'Delivery attempt failed: call the customer, then tell PostEx to retry or return',
@@ -245,6 +258,8 @@ const ATTENTION_TEXT: Record<AttentionReason, string> = {
   not_picked_up: `Booked more than ${PICKUP_ALERT_DAYS} days ago and not picked up`,
   no_movement: `No new PostEx status for ${STUCK_ALERT_DAYS} days`,
   tracking_error: 'The last PostEx check failed',
+  payment_overdue: `Delivered more than ${PAYMENT_ALERT_DAYS} days ago and PostEx has not paid the COD yet`,
+  payment_error: 'The last PostEx payment check failed',
 };
 
 export async function attentionList() {
@@ -252,10 +267,14 @@ export async function attentionList() {
     $or: [
       { status: 'packing', 'fulfillment.booking.status': 'booked' },
       { status: mongoose.trusted({ $in: ['shipped', 'delivery_failed'] }), 'fulfillment.courier': 'postex' },
+      // Delivered, COD not yet paid by PostEx (20D)
+      { status: mongoose.trusted({ $in: ['delivered', 'refund_pending', 'refunded'] }), 'fulfillment.courier': 'postex', 'payment.remittanceStatus': 'pending' },
     ],
   };
   const orders = await Order.find(filter)
-    .select('orderNumber status customerSnapshot.name fulfillment.booking fulfillment.trackingNumber fulfillment.dispatchedAt fulfillment.courierTracking')
+    .select(
+      'orderNumber status customerSnapshot.name payment.remittanceStatus fulfillment.booking fulfillment.trackingNumber fulfillment.dispatchedAt fulfillment.deliveredAt fulfillment.courierTracking fulfillment.courierSettlement'
+    )
     .sort({ createdAt: 1 })
     .limit(500)
     .lean();
@@ -286,6 +305,12 @@ export async function attentionList() {
     }
     const lastMove = t?.changedAt ?? o.fulfillment.dispatchedAt;
     if (o.status === 'shipped' && lastMove && now - new Date(lastMove).getTime() > STUCK_ALERT_DAYS * DAY_MS) add('no_movement');
+
+    // COD still with PostEx (20D)
+    if (o.payment.remittanceStatus === 'pending' && o.fulfillment.deliveredAt) {
+      if (o.fulfillment.courierSettlement?.error) add('payment_error', o.fulfillment.courierSettlement.error);
+      if (now - new Date(o.fulfillment.deliveredAt).getTime() > PAYMENT_ALERT_DAYS * DAY_MS) add('payment_overdue');
+    }
   }
   return { count: items.length, items };
 }

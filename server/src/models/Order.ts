@@ -158,6 +158,26 @@ export interface CourierTracking {
   error?: string; // the last check failed
   advice?: { decision: "retry" | "return"; remarks: string; at: Date }; // shipper advice sent to PostEx
 }
+// PostEx's own charges for the parcel, read from tracking (Phase 20D)
+export interface CourierCharges {
+  fee: number;
+  tax: number;
+  reversalFee: number; // charged when a parcel comes back
+  reversalTax: number;
+  checkedAt: Date;
+}
+
+// Whether PostEx has paid the COD for this parcel to the store (Phase 20D)
+export interface CourierSettlement {
+  settled: boolean;
+  settlementDate?: Date;
+  upfrontDate?: Date;
+  reserveDate?: Date;
+  receipts: string[]; // PostEx cash payment receipt numbers
+  checkedAt: Date;
+  error?: string; // the last check failed
+}
+
 export interface OrderFulfillment {
   courier?: Courier;
   trackingNumber?: string;
@@ -167,6 +187,8 @@ export interface OrderFulfillment {
   failureReason?: string;
   booking?: OrderBooking;
   courierTracking?: CourierTracking;
+  courierCharges?: CourierCharges;
+  courierSettlement?: CourierSettlement;
   returnedAt?: Date;
   returnDecision?: ReturnDecision;
   courierFee?: number;
@@ -386,6 +408,30 @@ const courierTrackingSchema = new Schema<CourierTracking>(
   { _id: false },
 );
 
+const courierChargesSchema = new Schema<CourierCharges>(
+  {
+    fee: { type: Number, min: 0, default: 0 },
+    tax: { type: Number, min: 0, default: 0 },
+    reversalFee: { type: Number, min: 0, default: 0 },
+    reversalTax: { type: Number, min: 0, default: 0 },
+    checkedAt: { type: Date, required: true },
+  },
+  { _id: false }
+);
+
+const courierSettlementSchema = new Schema<CourierSettlement>(
+  {
+    settled: { type: Boolean, default: false },
+    settlementDate: { type: Date },
+    upfrontDate: { type: Date },
+    reserveDate: { type: Date },
+    receipts: { type: [String], default: [] },
+    checkedAt: { type: Date, required: true },
+    error: { type: String, maxlength: 500 },
+  },
+  { _id: false }
+);
+
 const fulfillmentSchema = new Schema<OrderFulfillment>(
   {
     courier: { type: String, enum: COURIERS },
@@ -399,6 +445,8 @@ const fulfillmentSchema = new Schema<OrderFulfillment>(
     courierFee: rupees,
     booking: { type: bookingSchema },
     courierTracking: { type: courierTrackingSchema },
+    courierCharges: { type: courierChargesSchema },
+    courierSettlement: { type: courierSettlementSchema },
     codCharge: rupees,
     packagingCost: rupees,
   },
