@@ -22,6 +22,7 @@ import {
   useProduct,
 } from "../../../features/admin/products/queries";
 import { SLUG_PATTERN, slugify } from "../../../lib/slugify";
+import ProductPhotosPanel from "../../../features/admin/products/ProductPhotosPanel";
 import SizesCard from "../../../features/admin/products/SizesCard";
 
 // ── Form values ──────────────────────────────────────
@@ -553,15 +554,12 @@ function ProductForm({ product, onSaved }: ProductFormProps) {
 
 // ── Page ─────────────────────────────────────────────
 
-function PhotosPlaceholder() {
+function PhotosAfterSave() {
   return (
-    <Panel title="Photos and certificates">
+    <Panel title="Photos">
       <div className="flex items-start gap-3 p-4 text-sm text-muted">
         <ImageOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <p>
-          Photo and certificate uploads arrive once the image storage account
-          (Cloudinary) is set up on the server.
-        </p>
+        <p>Save the product first, then add its photos here.</p>
       </div>
     </Panel>
   );
@@ -676,7 +674,7 @@ export default function ProductFormPage() {
         </div>
         <div className="space-y-6">
           {product && <ProductStatusPanel product={product} />}
-          <PhotosPlaceholder />
+                    {product ? <ProductPhotosPanel product={product} /> : <PhotosAfterSave />}
         </div>
       </div>
     </div>
