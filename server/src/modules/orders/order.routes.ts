@@ -33,6 +33,7 @@ orderAdminRoutes.post(
   orderController.remit,
 );
 orderAdminRoutes.get("/couriers", orderController.couriers);
+orderAdminRoutes.get("/cod-pending", orderController.codPending); // B3: COD the couriers still owe
 orderAdminRoutes.get("/:id", orderController.get);
 orderAdminRoutes.post(
   "/:id/calls",

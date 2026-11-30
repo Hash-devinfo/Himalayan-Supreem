@@ -3,6 +3,9 @@ import * as orderService from './order.service.js';
 import * as packingService from './packing.service.js';
 import * as fulfillmentService from './fulfillment.service.js';
 import * as manualOrderService from './manualOrder.service.js';
+import * as codPendingService from './codPending.service.js';
+import { codPendingQuerySchema } from './fulfillment.validation.js';
+import { sendCsv } from '../../utils/csv.js';
 import type { ManualOrderInput } from './manualOrder.validation.js';
 import { actorFrom } from '../../middleware/requireAdmin.js';
 import { parseOrThrow } from '../../middleware/validate.js';
@@ -92,6 +95,13 @@ export async function failDelivery(req: Request<IdParams>, res: Response): Promi
 export async function returnOrder(req: Request<IdParams>, res: Response): Promise<void> {
   const result = await fulfillmentService.returnOrder(req.params.id, req.body as ReturnOrderInput, actorFrom(req));
   res.json({ success: true, ...result });
+}
+
+// B3: delivered COD orders the courier has not paid yet (?courier=tcs&olderThanDays=7&format=csv)
+export async function codPending(req: Request, res: Response): Promise<void> {
+  const query = parseOrThrow(codPendingQuerySchema, req.query);
+  if (query.format === 'csv') return sendCsv(res, await codPendingService.codPendingCsv(query));
+  res.json({ success: true, ...(await codPendingService.codPending(query)) });
 }
 
 export async function remit(req: Request, res: Response): Promise<void> {

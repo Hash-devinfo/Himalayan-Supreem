@@ -11,6 +11,7 @@ import { statusLabel } from './orderStatus.js';
 import { notifyOrder } from '../notifications/notification.service.js';
 import type { DeliverOrderInput, FailDeliveryInput, RemitInput, ReturnOrderInput, ShipOrderInput } from './fulfillment.validation.js';
 import { courierProvider } from '../../providers/couriers/index.js';
+import { COURIER_NAMES } from '../../constants/couriers.js';
 
 const FAILURE_LABELS = { refused: 'Refused by customer', uncollected: 'Not collected', address_issue: 'Address problem', other: 'Other' } as const;
 
@@ -211,7 +212,7 @@ export async function returnOrder(idOrNumber: string, input: ReturnOrderInput, a
 export async function markRemitted(input: RemitInput, actor: ActorContext) {
   const remittedAt = input.remittedOn ?? startOfTodayPkt();
   const keys = [...new Set(input.orders.map((o) => o.trim()))];
-  let result: { count: number; total: number; orders: string[] } = { count: 0, total: 0, orders: [] };
+  let result: { count: number; total: number; orders: string[]; amountReceived?: number; difference?: number } = { count: 0, total: 0, orders: [] };
 
   await mongoose.connection.transaction(async (session) => {
     const ids = keys.filter((k) => mongoose.isValidObjectId(k));
@@ -223,6 +224,10 @@ export async function markRemitted(input: RemitInput, actor: ActorContext) {
     const orders = await Order.find(filter).session(session);
 
     if (orders.length !== keys.length) throw new AppError('One or more orders were not found', 404);
+    if (input.courier) {
+      const other = orders.find((o) => o.fulfillment.courier !== input.courier);
+      if (other) throw new AppError(`Order ${other.orderNumber} was not sent with ${COURIER_NAMES[input.courier]}`, 409);
+    }
         // Refunded orders count too: the courier still collected their COD and owes it to the store
     const COD_COLLECTED: readonly string[] = ['delivered', 'refund_pending', 'refunded'];
     const notReady = orders.find((o) => !COD_COLLECTED.includes(o.status) || o.payment.remittanceStatus !== 'pending');
@@ -242,10 +247,13 @@ export async function markRemitted(input: RemitInput, actor: ActorContext) {
       await order.save({ session });
     }
 
+    const total = orders.reduce((sum, o) => sum + (o.payment.amountCollected ?? 0), 0);
     result = {
       count: orders.length,
-      total: orders.reduce((sum, o) => sum + (o.payment.amountCollected ?? 0), 0),
+      total,
       orders: orders.map((o) => o.orderNumber),
+      // B3: what the courier paid compared with the COD it collected (the difference is usually its charges)
+      ...(input.amountReceived !== undefined ? { amountReceived: input.amountReceived, difference: total - input.amountReceived } : {}),
     };
 
     await recordAudit(
@@ -253,7 +261,7 @@ export async function markRemitted(input: RemitInput, actor: ActorContext) {
         admin: actor.adminId,
         action: 'order.remit',
         entityType: 'Order',
-        after: { reference: input.reference, orders: result.orders, total: result.total },
+        after: { reference: input.reference, courier: input.courier, orders: result.orders, total: result.total, amountReceived: input.amountReceived },
         ip: actor.ip,
       },
       session

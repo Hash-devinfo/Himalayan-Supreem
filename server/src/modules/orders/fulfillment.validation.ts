@@ -56,7 +56,27 @@ export const remitSchema = z.strictObject({
   orders: z.array(z.string().trim().min(1).max(40)).min(1, 'Choose at least one order').max(200),
   reference: z.string('Payment reference is required').trim().min(2, 'Enter the payment reference').max(100),
   remittedOn: pktDate('Payment date').optional(),
+  // B3: optional checks for paying many orders at once
+  courier: z.enum(COURIERS, 'Courier must be tcs, postex or leopards').optional(), // every order must be from this courier
+  amountReceived: rupees('Amount received').optional(), // what the courier actually paid (often less: their charges)
 });
+
+// B3: delivered COD orders the courier has not paid the store for yet
+export const codPendingQuerySchema = z
+  .object({
+    courier: z.enum([...COURIERS, 'none'], 'Courier must be tcs, postex, leopards or none').optional(),
+    deliveredFrom: pktDate('Delivered from').optional(),
+    deliveredTo: pktDate('Delivered to').optional(),
+    olderThanDays: z.coerce.number().int().min(0).max(365).optional(), // only orders waiting at least this long
+    search: z.string().trim().max(40).optional(), // order or tracking number
+    format: z.enum(['json', 'csv'], 'Format must be json or csv').default('json'),
+  })
+  .refine((q) => !q.deliveredFrom || !q.deliveredTo || q.deliveredFrom <= q.deliveredTo, {
+    message: 'From date must be on or before To date',
+    path: ['deliveredFrom'],
+  });
+
+export type CodPendingQuery = z.infer<typeof codPendingQuerySchema>;
 
 export type ShipOrderInput = z.infer<typeof shipOrderSchema>;
 export type DeliverOrderInput = z.infer<typeof deliverOrderSchema>;
