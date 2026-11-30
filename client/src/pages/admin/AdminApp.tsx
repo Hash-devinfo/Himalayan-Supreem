@@ -28,7 +28,7 @@ import PolicyPageEditPage from "./policies/PolicyPageEditPage";
 import PolicyPagesPage from "./policies/PolicyPagesPage";
 import NotificationsPage from "./notifications/NotificationsPage";
 import ReportsPage from "./reports/ReportsPage";
-
+import CertificatesListPage from "./certificates/CertificatesListPage";
 
 
 // Paths here are relative to /admin
@@ -69,6 +69,8 @@ export default function AdminApp() {
             <Route path="promotions/:promotionId" element={<PromotionFormPage />} />
             {/* Categories */}
             <Route path="categories" element={<CategoriesPage />} />
+                        {/* Certificates */}
+            <Route path="certificates" element={<CertificatesListPage />} />
             {/* Inventory */}
             <Route path="inventory" element={<InventoryPage />} />
             <Route path="inventory/:productId/:variantId" element={<SizeStockPage />} />
