@@ -1,11 +1,9 @@
 import { Navigate, Route, Routes } from "react-router";
 import AdminAuthProvider from "../../features/admin/auth/AdminAuthProvider";
 import RequireAdmin from "../../features/admin/auth/RequireAdmin";
-import { ADMIN_NAV_ITEMS } from "../../features/admin/navigation";
 import AdminLayout from "../../layouts/AdminLayout";
 import AdminDashboardPage from "./AdminDashboardPage";
 import AdminLoginPage from "./AdminLoginPage";
-import ComingSoonPage from "./ComingSoonPage";
 import ForgotPasswordPage from "./ForgotPasswordPage";
 import ResetPasswordPage from "./ResetPasswordPage";
 import CategoriesPage from "./categories/CategoriesPage";
@@ -31,18 +29,7 @@ import PolicyPagesPage from "./policies/PolicyPagesPage";
 import NotificationsPage from "./notifications/NotificationsPage";
 import ReportsPage from "./reports/ReportsPage";
 
-// Sections that have their real pages; the rest still show "being built"
-const BUILT_SECTIONS = new Set([
-  "orders",
-  "customers",
-  "refunds",
-  "reviews",
-  "products",
-  "categories",
-  "inventory",
-  "delivery",
-  "settings",
-]);
+
 
 // Paths here are relative to /admin
 export default function AdminApp() {
@@ -97,10 +84,7 @@ export default function AdminApp() {
             <Route path="pages/:slug" element={<PolicyPageEditPage />} />
                         {/* Notifications */}
             <Route path="notifications" element={<NotificationsPage />} />
-            {/* Sections not built yet. Each one is swapped for its real page as we build it. */}
-            {ADMIN_NAV_ITEMS.filter((item) => item.path && !BUILT_SECTIONS.has(item.path)).map((item) => (
-              <Route key={item.path} path={`${item.path}/*`} element={<ComingSoonPage />} />
-            ))}
+            
           </Route>
         </Route>
 
