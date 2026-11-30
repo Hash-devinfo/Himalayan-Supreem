@@ -34,6 +34,7 @@ import { reviewAdminRoutes, reviewPublicRoutes } from './modules/reviews/review.
 import { promotionAdminRoutes } from './modules/promotions/promotion.routes.js';
 import { postexAdminRoutes } from './modules/integrations/postex/postex.routes.js';
 import { certificateAdminRoutes, certificatePublicRoutes } from './modules/certificates/certificate.routes.js';
+import { auditAdminRoutes } from './modules/audit/audit.routes.js';
 
 
 
@@ -103,6 +104,7 @@ app.use('/api/admin/promotions', promotionAdminRoutes);
 app.use('/api/admin/integrations/postex', postexAdminRoutes);
 app.use('/api/certificates', certificatePublicRoutes);
 app.use('/api/admin/certificates', certificateAdminRoutes);
+app.use('/api/admin/audit', auditAdminRoutes);
 // 4. Error handling (must be last)
 app.use(notFound);
 app.use(errorHandler);
