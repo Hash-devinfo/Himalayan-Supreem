@@ -1,6 +1,6 @@
-import { lazy, Suspense } from 'react';
-import { Link } from 'react-router';
-import { useIsFetching, useQueryClient } from '@tanstack/react-query';
+import { lazy, Suspense } from "react";
+import { Link } from "react-router";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   Ban,
@@ -16,13 +16,20 @@ import {
   Truck,
   Undo2,
   type LucideIcon,
-} from 'lucide-react';
-import Badge from '../../components/ui/Badge';
-import Skeleton from '../../components/ui/Skeleton';
-import { useAdminAuth } from '../../features/admin/auth/useAdminAuth';
-import OrderStatusMix from '../../features/admin/dashboard/charts/OrderStatusMix';
-import TopProductsChart from '../../features/admin/dashboard/charts/TopProductsChart';
-import { EmptyState, ListSkeleton, Panel, PanelError, PanelLink } from '../../features/admin/dashboard/DashboardPanel';
+} from "lucide-react";
+import Badge from "../../components/ui/Badge";
+import Skeleton from "../../components/ui/Skeleton";
+import CertificateAlertsPanel from "../../features/admin/certificates/CertificateAlertsPanel";
+import { useAdminAuth } from "../../features/admin/auth/useAdminAuth";
+import OrderStatusMix from "../../features/admin/dashboard/charts/OrderStatusMix";
+import TopProductsChart from "../../features/admin/dashboard/charts/TopProductsChart";
+import {
+  EmptyState,
+  ListSkeleton,
+  Panel,
+  PanelError,
+  PanelLink,
+} from "../../features/admin/dashboard/DashboardPanel";
 import {
   DASHBOARD_KEY,
   useModerationCounts,
@@ -30,19 +37,25 @@ import {
   useRecentOrders,
   useSalesStats,
   useStockAlerts,
-} from '../../features/admin/dashboard/queries';
-import { orderStatusTone } from '../../features/admin/orders/orderStatus';
-import { formatCount, formatDay, formatRs, formatToday, timeAgo } from '../../lib/format';
-
-
+} from "../../features/admin/dashboard/queries";
+import { orderStatusTone } from "../../features/admin/orders/orderStatus";
+import {
+  formatCount,
+  formatDay,
+  formatRs,
+  formatToday,
+  timeAgo,
+} from "../../lib/format";
 
 // The line chart uses Recharts (the biggest library in the admin), so it loads on its own
-const SalesTrendChart = lazy(() => import('../../features/admin/dashboard/charts/SalesTrendChart'));
+const SalesTrendChart = lazy(
+  () => import("../../features/admin/dashboard/charts/SalesTrendChart"),
+);
 function greeting(): string {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
 }
 
 // ── Tiles ────────────────────────────────────────────
@@ -58,20 +71,29 @@ interface ActionTileProps {
   urgent?: boolean;
 }
 
-function ActionTile({ icon: Icon, label, value = 0, hint, to, loading, failed, urgent }: ActionTileProps) {
+function ActionTile({
+  icon: Icon,
+  label,
+  value = 0,
+  hint,
+  to,
+  loading,
+  failed,
+  urgent,
+}: ActionTileProps) {
   const needsAction = !failed && value > 0;
   const iconClass = needsAction
     ? urgent
-      ? 'bg-danger-soft text-danger'
-      : 'bg-warning-soft text-warning'
-    : 'bg-sage-soft text-sage';
+      ? "bg-danger-soft text-danger"
+      : "bg-warning-soft text-warning"
+    : "bg-sage-soft text-sage";
 
   return (
     <Link
       to={to}
-      className="card group flex items-start gap-4 p-4 transition-colors hover:border-sage focus-visible:outline-2 focus-visible:outline-sage"
-    >
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconClass}`}>
+      className="card group flex items-start gap-4 p-4 transition-colors hover:border-sage focus-visible:outline-2 focus-visible:outline-sage">
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconClass}`}>
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
@@ -79,11 +101,14 @@ function ActionTile({ icon: Icon, label, value = 0, hint, to, loading, failed, u
         {loading ? (
           <Skeleton className="mt-1.5 h-7 w-12" />
         ) : (
-          <span className="mt-0.5 block text-2xl font-medium tabular-nums">{failed ? '–' : formatCount(value)}</span>
+          <span className="mt-0.5 block text-2xl font-medium tabular-nums">
+            {failed ? "–" : formatCount(value)}
+          </span>
         )}
         {!loading && (
-          <span className={`mt-0.5 block text-xs ${failed ? 'text-danger' : 'text-muted'}`}>
-            {failed ? "Couldn't load" : needsAction ? hint : 'All clear'}
+          <span
+            className={`mt-0.5 block text-xs ${failed ? "text-danger" : "text-muted"}`}>
+            {failed ? "Couldn't load" : needsAction ? hint : "All clear"}
           </span>
         )}
       </span>
@@ -110,10 +135,14 @@ function StatCard({ label, value, sub, loading, failed }: StatCardProps) {
       {loading ? (
         <Skeleton className="mt-2 h-7 w-24" />
       ) : (
-        <p className="mt-1 text-2xl font-medium tabular-nums">{failed ? '–' : value}</p>
+        <p className="mt-1 text-2xl font-medium tabular-nums">
+          {failed ? "–" : value}
+        </p>
       )}
       {!loading && (
-        <p className={`mt-1 text-xs ${failed ? 'text-danger' : 'text-muted'}`}>{failed ? "Couldn't load" : sub}</p>
+        <p className={`mt-1 text-xs ${failed ? "text-danger" : "text-muted"}`}>
+          {failed ? "Couldn't load" : sub}
+        </p>
       )}
     </div>
   );
@@ -125,35 +154,49 @@ function RecentOrders() {
   const query = useRecentOrders();
 
   return (
-    <Panel title="Recent orders" action={<PanelLink to="/admin/orders">View all</PanelLink>}>
+    <Panel
+      title="Recent orders"
+      action={<PanelLink to="/admin/orders">View all</PanelLink>}>
       {query.isPending ? (
         <ListSkeleton rows={4} />
       ) : query.isError ? (
         <PanelError error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data.orders.length === 0 ? (
-        <EmptyState icon={ShoppingBag} title="No orders yet" text="New orders show up here as soon as they're placed." />
+        <EmptyState
+          icon={ShoppingBag}
+          title="No orders yet"
+          text="New orders show up here as soon as they're placed."
+        />
       ) : (
         <ul className="divide-y divide-line">
           {query.data.orders.map((order) => (
             <li key={order.id}>
               <Link
                 to={`/admin/orders/${order.orderNumber}`}
-                className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-canvas"
-              >
+                className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-canvas">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                     {order.orderNumber}
-                    {order.risk !== 'normal' && (
-                      <Badge tone="danger">{order.risk === 'blocked' ? 'Blocked number' : 'High risk'}</Badge>
+                    {order.risk !== "normal" && (
+                      <Badge tone="danger">
+                        {order.risk === "blocked"
+                          ? "Blocked number"
+                          : "High risk"}
+                      </Badge>
                     )}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-muted">
-                    {order.customerName} · {order.city} · {timeAgo(order.placedAt)}
+                    {order.customerName} · {order.city} ·{" "}
+                    {timeAgo(order.placedAt)}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-sm font-medium tabular-nums">{formatRs(order.total)}</span>
-                  <Badge tone={orderStatusTone(order.status)}>{order.statusLabel}</Badge>
+                  <span className="text-sm font-medium tabular-nums">
+                    {formatRs(order.total)}
+                  </span>
+                  <Badge tone={orderStatusTone(order.status)}>
+                    {order.statusLabel}
+                  </Badge>
                 </div>
               </Link>
             </li>
@@ -175,29 +218,43 @@ interface AlertItem {
 
 interface AlertGroupProps {
   icon: LucideIcon;
-  tone: 'danger' | 'warning';
+  tone: "danger" | "warning";
   title: string;
   note?: string;
   items: AlertItem[];
   more: number;
 }
 
-function AlertGroup({ icon: Icon, tone, title, note, items, more }: AlertGroupProps) {
+function AlertGroup({
+  icon: Icon,
+  tone,
+  title,
+  note,
+  items,
+  more,
+}: AlertGroupProps) {
   return (
     <div className="px-4 py-3">
-      <p className={`flex items-center gap-2 text-xs font-medium ${tone === 'danger' ? 'text-danger' : 'text-warning'}`}>
+      <p
+        className={`flex items-center gap-2 text-xs font-medium ${tone === "danger" ? "text-danger" : "text-warning"}`}>
         <Icon className="h-4 w-4" aria-hidden="true" />
         {title}
       </p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
       <ul className="mt-2 space-y-2">
         {items.map((item) => (
-          <li key={item.key} className="flex items-start justify-between gap-3 text-sm">
+          <li
+            key={item.key}
+            className="flex items-start justify-between gap-3 text-sm">
             <span className="min-w-0">
               <span className="block truncate">{item.primary}</span>
-              <span className="block truncate text-xs text-muted">{item.secondary}</span>
+              <span className="block truncate text-xs text-muted">
+                {item.secondary}
+              </span>
             </span>
-            <span className="shrink-0 text-xs font-medium tabular-nums">{item.value}</span>
+            <span className="shrink-0 text-xs font-medium tabular-nums">
+              {item.value}
+            </span>
           </li>
         ))}
       </ul>
@@ -211,12 +268,17 @@ function StockAlerts() {
   const SHOW = 3;
 
   return (
-    <Panel title="Stock alerts" action={<PanelLink to="/admin/inventory">Inventory</PanelLink>}>
+    <Panel
+      title="Stock alerts"
+      action={<PanelLink to="/admin/inventory">Inventory</PanelLink>}>
       {query.isPending ? (
         <ListSkeleton rows={3} />
       ) : query.isError ? (
         <PanelError error={query.error} onRetry={() => void query.refetch()} />
-      ) : query.data.stoppedSelling.length + query.data.expiringSoon.length + query.data.lowStock.length === 0 ? (
+      ) : query.data.stoppedSelling.length +
+          query.data.expiringSoon.length +
+          query.data.lowStock.length ===
+        0 ? (
         <EmptyState
           icon={CircleCheck}
           title="All stock is healthy"
@@ -287,7 +349,7 @@ export default function AdminDashboardPage() {
   const p = pipeline.data;
   const m = moderation.data;
   const s = sales.data;
-  const firstName = admin?.name.split(' ')[0];
+  const firstName = admin?.name.split(" ")[0];
 
   const callsHint = p
     ? [
@@ -296,7 +358,7 @@ export default function AdminDashboardPage() {
         p.lastTry > 0 && `${p.lastTry} on last try`,
       ]
         .filter(Boolean)
-        .join(' · ')
+        .join(" · ")
     : undefined;
 
   return (
@@ -305,23 +367,29 @@ export default function AdminDashboardPage() {
         <div>
           <h1 className="text-2xl font-medium">
             {greeting()}
-            {firstName ? `, ${firstName}` : ''}
+            {firstName ? `, ${firstName}` : ""}
           </h1>
           <p className="mt-1 text-sm text-muted">{formatToday()}</p>
         </div>
         <button
           type="button"
-          onClick={() => void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY })}
+          onClick={() =>
+            void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY })
+          }
           disabled={refreshing}
-          className="btn-secondary gap-2 px-4 py-2"
-        >
-          <RefreshCw className={`h-4 w-4 ${refreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
-          {refreshing ? 'Refreshing…' : 'Refresh'}
+          className="btn-secondary gap-2 px-4 py-2">
+          <RefreshCw
+            className={`h-4 w-4 ${refreshing ? "motion-safe:animate-spin" : ""}`}
+            aria-hidden="true"
+          />
+          {refreshing ? "Refreshing…" : "Refresh"}
         </button>
       </header>
 
       <section aria-labelledby="attention-heading">
-        <h2 id="attention-heading" className="mb-3 text-sm font-medium text-muted">
+        <h2
+          id="attention-heading"
+          className="mb-3 text-sm font-medium text-muted">
           Needs your attention
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -376,7 +444,11 @@ export default function AdminDashboardPage() {
             icon={Undo2}
             label="Refunds"
             value={m ? m.refundsToReview + m.refundsToPay : undefined}
-            hint={m ? `${m.refundsToReview} to review · ${m.refundsToPay} to pay` : undefined}
+            hint={
+              m
+                ? `${m.refundsToReview} to review · ${m.refundsToPay} to pay`
+                : undefined
+            }
             to="/admin/refunds"
             loading={moderation.isPending}
             failed={moderation.isError}
@@ -399,14 +471,22 @@ export default function AdminDashboardPage() {
           <StatCard
             label="Orders today"
             value={s ? formatCount(s.placedToday) : undefined}
-            sub={s ? `${formatCount(s.placedLast30Days)} in the last 30 days` : undefined}
+            sub={
+              s
+                ? `${formatCount(s.placedLast30Days)} in the last 30 days`
+                : undefined
+            }
             loading={sales.isPending}
             failed={sales.isError}
           />
           <StatCard
             label="Net sales"
             value={s ? formatRs(s.summary.netSales) : undefined}
-            sub={s ? `From ${formatCount(s.summary.deliveredOrders)} delivered orders` : undefined}
+            sub={
+              s
+                ? `From ${formatCount(s.summary.deliveredOrders)} delivered orders`
+                : undefined
+            }
             loading={sales.isPending}
             failed={sales.isError}
           />
@@ -420,7 +500,11 @@ export default function AdminDashboardPage() {
           <StatCard
             label="COD with couriers"
             value={p ? formatRs(p.codHeldAmount) : undefined}
-            sub={p ? `${formatCount(p.codHeldOrders)} delivered, not yet paid to you` : undefined}
+            sub={
+              p
+                ? `${formatCount(p.codHeldOrders)} delivered, not yet paid to you`
+                : undefined
+            }
             loading={pipeline.isPending}
             failed={pipeline.isError}
           />
@@ -430,7 +514,8 @@ export default function AdminDashboardPage() {
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <Suspense fallback={<Skeleton className="h-[340px] w-full rounded-2xl" />}>
+          <Suspense
+            fallback={<Skeleton className="h-[340px] w-full rounded-2xl" />}>
             <SalesTrendChart />
           </Suspense>
         </div>
@@ -446,6 +531,7 @@ export default function AdminDashboardPage() {
         <div className="space-y-6 lg:col-span-2">
           <TopProductsChart />
           <StockAlerts />
+          <CertificateAlertsPanel />
         </div>
       </div>
     </div>
