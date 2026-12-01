@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, SearchX } from 'lucide-react';
-import { ApiError } from '../../../api/client';
-import FormAlert from '../../../components/ui/FormAlert';
-import Skeleton from '../../../components/ui/Skeleton';
-import CertificateDetailsForm from '../../../features/admin/certificates/CertificateDetailsForm';
-import CertificateImagePanel from '../../../features/admin/certificates/CertificateImagePanel';
-import CertificateStatusPanel from '../../../features/admin/certificates/CertificateStatusPanel';
-import { useCertificate } from '../../../features/admin/certificates/queries';
-import { PanelError } from '../../../features/admin/dashboard/DashboardPanel';
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { ArrowLeft, SearchX } from "lucide-react";
+import { ApiError } from "../../../api/client";
+import FormAlert from "../../../components/ui/FormAlert";
+import Skeleton from "../../../components/ui/Skeleton";
+import CertificateDetailsForm from "../../../features/admin/certificates/CertificateDetailsForm";
+import CertificateImagePanel from "../../../features/admin/certificates/CertificateImagePanel";
+import CertificateStatusPanel from "../../../features/admin/certificates/CertificateStatusPanel";
+import { useCertificate } from "../../../features/admin/certificates/queries";
+import { PanelError } from "../../../features/admin/dashboard/DashboardPanel";
+import CertificateLinksPanel from "../../../features/admin/certificates/CertificateLinksPanel";
 
 export default function CertificateFormPage() {
   const { certificateId } = useParams();
@@ -16,7 +17,9 @@ export default function CertificateFormPage() {
   const location = useLocation();
   const isNew = !certificateId;
   const query = useCertificate(certificateId);
-  const [notice, setNotice] = useState<string | null>((location.state as { notice?: string } | null)?.notice ?? null);
+  const [notice, setNotice] = useState<string | null>(
+    (location.state as { notice?: string } | null)?.notice ?? null,
+  );
 
   useEffect(() => {
     if (!notice) return;
@@ -28,15 +31,20 @@ export default function CertificateFormPage() {
     if (created) {
       navigate(`/admin/certificates/${id}`, {
         replace: true,
-        state: { notice: 'Certificate created. Upload its image next, then link it to products.' },
+        state: {
+          notice:
+            "Certificate created. Upload its image next, then link it to products.",
+        },
       });
     } else {
-      setNotice('Changes saved.');
+      setNotice("Changes saved.");
     }
   }
 
   const backLink = (
-    <Link to="/admin/certificates" className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink">
+    <Link
+      to="/admin/certificates"
+      className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink">
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       All certificates
     </Link>
@@ -53,13 +61,17 @@ export default function CertificateFormPage() {
   }
 
   if (!isNew && query.isError) {
-    const notFound = query.error instanceof ApiError && query.error.status === 404;
+    const notFound =
+      query.error instanceof ApiError && query.error.status === 404;
     return (
       <div className="mx-auto max-w-6xl space-y-4">
         {backLink}
         {notFound ? (
           <section className="card mx-auto mt-8 max-w-md p-8 text-center">
-            <SearchX className="mx-auto h-8 w-8 text-muted" aria-hidden="true" />
+            <SearchX
+              className="mx-auto h-8 w-8 text-muted"
+              aria-hidden="true"
+            />
             <h1 className="mt-4 text-xl font-medium">Certificate not found</h1>
             <Link to="/admin/certificates" className="btn-primary mt-6">
               Go to certificates
@@ -67,7 +79,10 @@ export default function CertificateFormPage() {
           </section>
         ) : (
           <div className="card">
-            <PanelError error={query.error} onRetry={() => void query.refetch()} />
+            <PanelError
+              error={query.error}
+              onRetry={() => void query.refetch()}
+            />
           </div>
         )}
       </div>
@@ -80,7 +95,9 @@ export default function CertificateFormPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="space-y-3">
         {backLink}
-        <h1 className="text-2xl font-medium">{certificate ? certificate.title : 'New certificate'}</h1>
+        <h1 className="text-2xl font-medium">
+          {certificate ? certificate.title : "New certificate"}
+        </h1>
       </div>
 
       {notice && (
@@ -96,12 +113,21 @@ export default function CertificateFormPage() {
           <CertificateDetailsForm
             key={
               certificate
-                ? JSON.stringify([certificate.id, certificate.title, certificate.issuer, certificate.certificateNumber, certificate.issueDate, certificate.expiryDate, certificate.notes])
-                : 'new'
+                ? JSON.stringify([
+                    certificate.id,
+                    certificate.title,
+                    certificate.issuer,
+                    certificate.certificateNumber,
+                    certificate.issueDate,
+                    certificate.expiryDate,
+                    certificate.notes,
+                  ])
+                : "new"
             }
             certificate={certificate}
             onSaved={onSaved}
           />
+          {certificate && <CertificateLinksPanel certificate={certificate} />}
         </div>
         <div className="space-y-6">
           {certificate ? (
@@ -110,7 +136,9 @@ export default function CertificateFormPage() {
               <CertificateImagePanel certificate={certificate} />
             </>
           ) : (
-            <section className="card p-4 text-sm text-muted">Create the certificate first, then upload its image here.</section>
+            <section className="card p-4 text-sm text-muted">
+              Create the certificate first, then upload its image here.
+            </section>
           )}
         </div>
       </div>
