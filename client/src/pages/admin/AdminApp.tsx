@@ -30,6 +30,7 @@ import NotificationsPage from "./notifications/NotificationsPage";
 import ReportsPage from "./reports/ReportsPage";
 import CertificatesListPage from "./certificates/CertificatesListPage";
 import CertificateFormPage from "./certificates/CertificateFormPage";
+import NewOrderPage from "./orders/NewOrderPage";
 
 // Paths here are relative to /admin
 export default function AdminApp() {
@@ -50,6 +51,7 @@ export default function AdminApp() {
 
             {/* Orders */}
             <Route path="orders" element={<OrdersListPage />} />
+                        <Route path="orders/new" element={<NewOrderPage />} />
             <Route path="orders/:orderNumber" element={<OrderDetailPage />} />
             {/* Customers */}
             <Route path="customers" element={<CustomersListPage />} />

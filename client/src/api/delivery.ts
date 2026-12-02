@@ -9,6 +9,36 @@ export interface CityOption {
   province: Province;
 }
 
+// What delivery costs for some items to one city (prices and weights come from the server)
+export interface DeliveryQuoteInput {
+  cityId?: string;
+  cityName?: string;
+  province?: Province;
+  items: { variantId: string; quantity: number }[];
+}
+
+interface QuoteCity {
+  name: string;
+  province: Province;
+  listed: boolean;
+}
+
+export type DeliveryQuote =
+  | {
+      available: true;
+      city: QuoteCity;
+      zone: string;
+      estimateText: string;
+      standardCharge: number;
+      charge: number; // 0 when delivery is free
+      freeDelivery: boolean;
+      freeDeliveryThreshold: number | null;
+      amountToFreeDelivery: number | null;
+      weightGrams: number;
+      subtotal: number;
+    }
+  | { available: false; city: QuoteCity; message: string };
+
 // ── Admin: zones ─────────────────────────────────────
 
 export interface WeightRule {
@@ -91,6 +121,7 @@ export interface AssignZoneResponse {
 export const deliveryApi = {
   // Cities customers can choose (blocked cities left out). The server lets browsers cache it for 10 minutes.
   publicCities: () => api.get<{ success: true; cities: CityOption[] }>('/delivery/cities'),
+  quote: (body: DeliveryQuoteInput) => api.post<{ success: true; quote: DeliveryQuote }>('/delivery/quote', body),
 };
 
 export const deliveryAdminApi = {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { RefreshCw, Search, ShoppingBag, X } from 'lucide-react';
+import { Plus, RefreshCw, Search, ShoppingBag, X } from 'lucide-react';
 import type { OrderFlag, OrderListQuery, OrderStatus } from '../../../api/orders';
 import Badge from '../../../components/ui/Badge';
 import Pagination from '../../../components/ui/Pagination';
@@ -117,15 +117,21 @@ export default function OrdersListPage() {
           <h1 className="text-2xl font-medium">Orders</h1>
           <p className="mt-1 text-sm text-muted">Confirm by phone, then pack, ship and track every order.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => void orders.refetch()}
-          disabled={orders.isFetching}
-          className="btn-secondary gap-2 px-4 py-2"
-        >
-          <RefreshCw className={`h-4 w-4 ${orders.isFetching ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
-          Refresh
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void orders.refetch()}
+            disabled={orders.isFetching}
+            className="btn-secondary gap-2 px-4 py-2"
+          >
+            <RefreshCw className={`h-4 w-4 ${orders.isFetching ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
+            Refresh
+          </button>
+          <Link to="/admin/orders/new" className="btn-primary gap-2 px-4 py-2">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New order
+          </Link>
+        </div>
       </header>
 
       {/* Status chips */}
