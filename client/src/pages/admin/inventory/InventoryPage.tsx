@@ -9,6 +9,7 @@ import { EmptyState, ListSkeleton, Panel, PanelError } from '../../../features/a
 import { useStockAlerts } from '../../../features/admin/dashboard/queries';
 import { MOVEMENT_LABELS } from '../../../features/admin/inventory/batchStatus';
 import MovementsTable from '../../../features/admin/inventory/MovementsTable';
+import RunDailyCheckButton from '../../../features/admin/inventory/RunDailyCheckButton';
 import { PRODUCT_STATUS_LABELS } from '../../../features/admin/products/productStatus';
 import { useProduct, useProductList } from '../../../features/admin/products/queries';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
@@ -263,9 +264,14 @@ export default function InventoryPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      <header>
-        <h1 className="text-2xl font-medium">Inventory</h1>
-        <p className="mt-1 text-sm text-muted">Stock alerts, every size's batches, and every stock change.</p>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-medium">Inventory</h1>
+          <p className="mt-1 text-sm text-muted">
+            Stock alerts, every size's batches, and every stock change. The stock check runs by itself every night at 00:05.
+          </p>
+        </div>
+        <RunDailyCheckButton />
       </header>
 
       <Alerts />

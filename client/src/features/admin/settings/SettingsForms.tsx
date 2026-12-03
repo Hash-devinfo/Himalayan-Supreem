@@ -61,26 +61,15 @@ export function StoreDetailsForm({ settings, savedNotice, onSaved }: SectionProp
   function submit() {
     const errors: Record<string, string> = {};
     if (name.trim().length < 2) errors['store.name'] = 'Store name must be at least 2 characters';
-    if (s.email && !email.trim()) errors['store.email'] = 'The store email can be changed, but not removed';
-    else if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errors['store.email'] = 'Enter a valid email address';
-    if (s.whatsappNumber && !whatsapp.trim()) errors['store.whatsappNumber'] = 'The WhatsApp number can be changed, but not removed';
-    else if (whatsapp.trim() && !looksLikePkMobile(whatsapp)) errors['store.whatsappNumber'] = 'Enter a Pakistani mobile number, e.g. 0300 1234567';
+    // An empty box clears the email or number (the server accepts that)
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errors['store.email'] = 'Enter a valid email address, or leave it empty to remove it';
+    if (whatsapp.trim() && !looksLikePkMobile(whatsapp)) errors['store.whatsappNumber'] = 'Enter a Pakistani mobile number, e.g. 0300 1234567, or leave it empty to remove it';
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
       setError(null);
       return;
     }
-   const { email: newEmail, whatsappNumber: newWhatsapp, ...rest } = store;
-    save(
-      {
-        store: {
-          ...rest,
-          ...(newEmail ? { email: newEmail } : {}),
-          ...(newWhatsapp ? { whatsappNumber: newWhatsapp } : {}),
-        },
-      },
-      'Store details saved',
-    );
+    save({ store }, 'Store details saved');
   }
 
   const fieldClass = (key: string) => `input-field ${fieldErrors[key] ? 'border-danger' : ''}`;

@@ -127,7 +127,25 @@ const batchesPath = (productId: string, variantId: string, batchId?: string) =>
     batchId ? `/${encodeURIComponent(batchId)}` : ''
   }`;
 
+// What the daily stock check did (same as DailyInventorySummary on the server)
+export interface DailyCheckSummary {
+  ranAt: string;
+  expiredBatchesWrittenOff: number;
+  unitsWrittenOff: number;
+  sizesRecalculated: number;
+  sizesWithShortfall: number;
+  ordersFlaggedShortfall: number;
+  ordersUnflaggedShortfall: number;
+  cartsMarkedAbandoned: number;
+  expiringSoon: number;
+  stoppedSelling: number;
+  lowStock: number;
+  durationMs: number;
+}
+
 export const inventoryApi = {
+  // Runs the 00:05 stock check now: writes off expired batches and refreshes every alert
+  runDailyCheck: () => api.post<{ success: true; summary: DailyCheckSummary }>('/admin/inventory/jobs/daily-check'),
   expiryAlerts: (days = 60) =>
     api.get<ExpiryAlertsResponse>(withQuery('/admin/inventory/alerts/expiry', { days })),
   lowStockAlerts: () => api.get<{ success: true; items: LowStockAlert[] }>('/admin/inventory/alerts/low-stock'),
