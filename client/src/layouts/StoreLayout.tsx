@@ -1,36 +1,27 @@
-import { Link, NavLink, Outlet } from 'react-router';
-import { STORE_NAME } from '../lib/store';
-import ThemeToggle from '../components/ui/ThemeToggle';
+import { Outlet } from 'react-router';
+import AnnouncementBar from '../features/storefront/layout/AnnouncementBar';
+import StoreHeader from '../features/storefront/layout/StoreHeader';
+import StoreFooter from '../features/storefront/layout/StoreFooter';
+import WhatsAppButton from '../features/storefront/layout/WhatsAppButton';
 
-const navClass = ({ isActive }: { isActive: boolean }) =>
-  `transition-colors hover:text-ink ${isActive ? 'text-ink' : 'text-muted'}`;
-
+// Storefront shell: top bar, header, page, footer, WhatsApp button.
+// Pages set their own width, so the home page can use full-width sections.
 export default function StoreLayout() {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <Link to="/" className="text-lg font-medium tracking-tight">
-            {STORE_NAME}
-          </Link>
-          <div className="flex items-center gap-6">
-            <nav className="flex gap-6 text-sm">
-              <NavLink to="/" end className={navClass}>
-                Home
-              </NavLink>
-            </nav>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:py-12">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-sm text-canvas focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+      <AnnouncementBar />
+      <StoreHeader />
+      <main id="main" className="flex-1">
         <Outlet />
       </main>
-
-      <footer className="border-t border-line py-6 text-center text-xs text-muted">
-                © {new Date().getFullYear()} {STORE_NAME}
-      </footer>
+      <StoreFooter />
+      <WhatsAppButton />
     </div>
   );
 }

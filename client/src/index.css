@@ -100,3 +100,8 @@
 .page-slip {
   page: slip;
 }
+/* Phone menu slides in from the left */
+@keyframes slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
