@@ -4,8 +4,9 @@ import {
   Boxes,
   ChartLine,
   FileText,
-   FileBadge,
+  FileBadge,
   FolderTree,
+  History,
   LayoutDashboard,
   Package,
   Settings,
@@ -63,7 +64,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: Undo2,
         description: "Refunds for damaged or incorrect products",
       },
-            {
+      {
         label: "COD to collect",
         path: "cod",
         icon: Banknote,
@@ -104,7 +105,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: Boxes,
         description: "Batches, expiry dates and stock movements",
       },
-            {
+      {
         label: "Certificates",
         path: "certificates",
         icon: FileBadge,
@@ -120,6 +121,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         path: "reports",
         icon: ChartLine,
         description: "Sales, profit, stock, delivery and analytics",
+      },
+      {
+        label: "Activity log",
+        path: "audit",
+        icon: History,
+        description: "Who changed what, and when",
       },
     ],
   },
