@@ -1,4 +1,5 @@
 import { api, withQuery } from './client';
+import type { PostexBooking } from './orders';
 
 // PostEx courier integration (server: /api/admin/integrations/postex)
 const BASE = '/admin/integrations/postex';
@@ -133,6 +134,15 @@ export interface IntegrationLogQuery {
   limit?: number;
 }
 
+const orderPath = (idOrNumber: string) => `${BASE}/orders/${encodeURIComponent(idOrNumber)}`;
+
+export interface BookingResult {
+  success: true;
+  orderNumber: string;
+  booking: PostexBooking | null;
+  foundEarlierBooking?: boolean; // an earlier unanswered attempt had created the parcel after all
+}
+
 export const postexApi = {
   status: () => api.get<{ success: true; postex: PostexStatus }>(BASE),
   // Reads only: creates nothing at PostEx, safe with a live token
@@ -157,4 +167,10 @@ export const postexApi = {
     api.get<{ success: true; items: IntegrationLogItem[]; page: number; limit: number; total: number; totalPages: number }>(
       withQuery(`${BASE}/logs`, query),
     ),
+
+  // ── One order ──
+  book: (idOrNumber: string) => api.post<BookingResult>(`${orderPath(idOrNumber)}/book`),
+  cancelBooking: (idOrNumber: string, reason: string) => api.post<BookingResult>(`${orderPath(idOrNumber)}/cancel-booking`, { reason }),
+  // The parcel label PDF (opens in a new tab; the admin cookie goes with it)
+  airwayBillUrl: (idOrNumber: string) => `/api${orderPath(idOrNumber)}/airway-bill`,
 };

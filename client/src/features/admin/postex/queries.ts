@@ -74,3 +74,17 @@ export function usePostexSync<TResult>(mutationFn: () => Promise<TResult>) {
     },
   });
 }
+
+// Booking, cancelling, tracking one order: refresh the order even when PostEx refused,
+// because a failed or unanswered attempt is saved on the order too
+export function usePostexOrderMutation<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
+      void queryClient.invalidateQueries({ queryKey: POSTEX_KEY });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
+    },
+  });
+}

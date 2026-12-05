@@ -309,6 +309,13 @@ export interface OrderDetail {
     failureReason?: string;
     returnedAt?: string;
     returnDecision?: "restock" | "write_off";
+    courierFee?: number;
+    codCharge?: number;
+    // PostEx only (the courier API): the booking, its tracking and its COD payment
+    booking?: PostexBooking;
+    courierTracking?: PostexTracking;
+    courierSettlement?: PostexSettlement;
+    courierCharges?: { fee: number; tax: number; reversalFee: number; reversalTax: number; checkedAt: string };
   };
   flags: { stockShortfall: boolean; unlistedCity: boolean };
   adminNotes?: string;
@@ -322,6 +329,39 @@ export interface OrderDetail {
   promotion?: { code: string; name: string; discount: number };
   createdAt: string;
   updatedAt: string;
+}
+
+export type PostexBookingStatus = "booking" | "booked" | "failed" | "unknown" | "cancelled";
+
+export interface PostexBooking {
+  provider: "postex";
+  status: PostexBookingStatus; // unknown = PostEx did not answer; booking again checks PostEx first
+  attemptAt: string;
+  weightKg?: number;
+  trackingNumber?: string;
+  bookedAt?: string;
+  cancelledAt?: string;
+  error?: string; // why it failed, or the cancel reason
+}
+
+export interface PostexTracking {
+  status?: string; // PostEx's own words, e.g. "Delivered"
+  event?: string;
+  history: string[];
+  checkedAt?: string;
+  changedAt?: string;
+  error?: string;
+  advice?: { decision: "retry" | "return"; remarks: string; at: string };
+}
+
+export interface PostexSettlement {
+  settled: boolean;
+  settlementDate?: string;
+  upfrontDate?: string;
+  reserveDate?: string;
+  receipts: string[];
+  checkedAt: string;
+  error?: string;
 }
 
 export interface PhoneRisk {

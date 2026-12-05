@@ -30,6 +30,8 @@ import { ORDERS_KEY } from "../../../features/admin/orders/queries";
 import OrderRefundsCard from "../../../features/admin/refunds/OrderRefundsCard";
 import { formatDateTime, formatRs, timeAgo } from "../../../lib/format";
 import WhatsAppCard from "../../../features/admin/notifications/WhatsAppCard";
+import PostexOrderCard from "../../../features/admin/postex/PostexOrderCard";
+import { showPostexCard } from "../../../features/admin/postex/postexText";
 
 function BackLink() {
   const navigate = useNavigate();
@@ -273,6 +275,7 @@ export default function OrderDetailPage() {
         </div>
         <div className="space-y-6">
           <WhatsAppCard orderNumber={order.orderNumber} />
+          {showPostexCard(order) && <PostexOrderCard order={order} />}
           <DeliveryCard order={order} />
           <OrderRefundsCard order={order} />
           <NotesCard order={order} />
