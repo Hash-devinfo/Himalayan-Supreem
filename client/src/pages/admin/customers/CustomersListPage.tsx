@@ -8,7 +8,7 @@ import Pagination from '../../../components/ui/Pagination';
 import { BlockDialog } from '../../../features/admin/customers/BlockDialogs';
 import { useCustomerList } from '../../../features/admin/customers/queries';
 import { EmptyState, ListSkeleton, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useUrlSearch } from '../../../hooks/useUrlSearch';
 import { timeAgo } from '../../../lib/format';
 import type { RiskLevel } from '../../../api/orders';
 
@@ -29,8 +29,7 @@ export default function CustomersListPage() {
   const [params, setParams] = useSearchParams();
   const filter = FILTERS.find((f) => f.value === params.get('filter'))?.value;
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const [searchText, setSearchText] = useState(params.get('search') ?? '');
-  const search = useDebouncedValue(searchText.trim(), 400);
+  const { text: searchText, setText: setSearchText, value: search } = useUrlSearch('search');
   const [blocking, setBlocking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { FileBadge, ImageOff, Plus, Search } from 'lucide-react';
 import type { CertificateFilter } from '../../../api/certificates';
@@ -6,7 +5,7 @@ import Badge from '../../../components/ui/Badge';
 import { certificateBadge, coversText, FILTERS } from '../../../features/admin/certificates/certificateText';
 import { useCertificateList } from '../../../features/admin/certificates/queries';
 import { EmptyState, ListSkeleton, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useUrlSearch } from '../../../hooks/useUrlSearch';
 import { formatCount, formatIsoDay } from '../../../lib/format';
 
 const expiryText = (expiryDate: string | null) => (expiryDate ? formatIsoDay(expiryDate) : 'No expiry date');
@@ -15,8 +14,7 @@ export default function CertificatesListPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const state: CertificateFilter = FILTERS.find((f) => f.value === params.get('state'))?.value ?? 'all';
-  const [searchText, setSearchText] = useState(params.get('search') ?? '');
-  const search = useDebouncedValue(searchText.trim(), 400);
+  const { text: searchText, setText: setSearchText, value: search } = useUrlSearch('search');
 
   function setState(next: CertificateFilter) {
     setParams((prev) => {

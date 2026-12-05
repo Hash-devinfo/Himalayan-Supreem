@@ -7,7 +7,7 @@ import Pagination from '../../../components/ui/Pagination';
 import { EmptyState, ListSkeleton, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
 import { useReviewList } from '../../../features/admin/reviews/queries';
 import ReviewCard from '../../../features/admin/reviews/ReviewCard';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useUrlSearch } from '../../../hooks/useUrlSearch';
 import { formatCount } from '../../../lib/format';
 
 const TABS: { value: ReviewStatus; label: string; empty: string }[] = [
@@ -24,8 +24,7 @@ export default function ReviewsPage() {
   const ratingParam = Number(params.get('rating'));
   const rating = ratingParam >= 1 && ratingParam <= 5 ? ratingParam : undefined;
   const product = params.get('product') ?? undefined; // set by links from a product
-  const [searchText, setSearchText] = useState(params.get('search') ?? '');
-  const search = useDebouncedValue(searchText.trim(), 400);
+  const { text: searchText, setText: setSearchText, value: search } = useUrlSearch('search');
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {

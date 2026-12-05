@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Plus, RefreshCw, Search, ShoppingBag, X } from 'lucide-react';
 import type { OrderFlag, OrderListQuery, OrderStatus } from '../../../api/orders';
@@ -15,7 +14,7 @@ import {
   parseOrderStatus,
 } from '../../../features/admin/orders/orderStatus';
 import { useOrderList, useOrderStatusCounts } from '../../../features/admin/orders/queries';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useUrlSearch } from '../../../hooks/useUrlSearch';
 import { formatCount, formatRs, timeAgo } from '../../../lib/format';
 
 const PAGE_SIZE = 20;
@@ -76,8 +75,7 @@ export default function OrdersListPage() {
   const page = Math.max(1, Number(params.get('page')) || 1);
 
   // Search runs 0.4 s after typing stops
-  const [searchText, setSearchText] = useState(params.get('search') ?? '');
-  const search = useDebouncedValue(searchText.trim(), 400);
+  const { text: searchText, setText: setSearchText, value: search } = useUrlSearch('search');
 
   function updateParams(changes: Record<string, string | undefined>, keepPage = false) {
     setParams((prev) => {

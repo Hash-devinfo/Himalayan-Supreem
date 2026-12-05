@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Search, Undo2 } from 'lucide-react';
 import type { RefundStatus } from '../../../api/refunds';
@@ -7,7 +6,7 @@ import Pagination from '../../../components/ui/Pagination';
 import { EmptyState, ListSkeleton, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
 import { useRefundList } from '../../../features/admin/refunds/queries';
 import { REFUND_REASON_LABELS, REFUND_STATUS_LABELS, REFUND_STATUS_TONES } from '../../../features/admin/refunds/refundLabels';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useUrlSearch } from '../../../hooks/useUrlSearch';
 import { formatDate, formatRs } from '../../../lib/format';
 
 const FILTERS: { value?: RefundStatus; label: string }[] = [
@@ -23,8 +22,7 @@ export default function RefundsListPage() {
   const [params, setParams] = useSearchParams();
   const status = FILTERS.find((f) => f.value === params.get('status'))?.value;
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const [searchText, setSearchText] = useState(params.get('order') ?? '');
-  const order = useDebouncedValue(searchText.trim(), 400);
+  const { text: searchText, setText: setSearchText, value: order } = useUrlSearch('order');
 
   function updateParams(changes: Record<string, string | undefined>, keepPage = false) {
     setParams((prev) => {

@@ -6,7 +6,7 @@ import FormAlert from '../../../components/ui/FormAlert';
 import RemitSelectedDialog from '../../../features/admin/cod/RemitSelectedDialog';
 import { useCodPending } from '../../../features/admin/cod/queries';
 import { EmptyState, ListSkeleton, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useUrlSearch } from '../../../hooks/useUrlSearch';
 import { formatCount, formatIsoDay, formatRs } from '../../../lib/format';
 
 const COURIER_FILTERS: CourierFilter[] = ['tcs', 'postex', 'leopards', 'none'];
@@ -22,8 +22,7 @@ const waitingText = (days: number | null) => (days === null ? '—' : days === 0
 
 export default function CodPendingPage() {
   const [params, setParams] = useSearchParams();
-  const [searchText, setSearchText] = useState(params.get('search') ?? '');
-  const search = useDebouncedValue(searchText.trim(), 400);
+  const { text: searchText, setText: setSearchText, value: search } = useUrlSearch('search');
   const [selected, setSelected] = useState<string[]>([]);
   const [remitOpen, setRemitOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);

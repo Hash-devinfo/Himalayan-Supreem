@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Package, Plus, Search, X } from 'lucide-react';
 import type { ProductListQuery, ProductStatus } from '../../../api/catalog';
@@ -8,7 +7,7 @@ import Skeleton from '../../../components/ui/Skeleton';
 import { EmptyState, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
 import { PRODUCT_STATUSES, PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from '../../../features/admin/products/productStatus';
 import { useCategories, useProductList } from '../../../features/admin/products/queries';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useUrlSearch } from '../../../hooks/useUrlSearch';
 import { formatRs, timeAgo } from '../../../lib/format';
 
 const PAGE_SIZE = 20;
@@ -25,8 +24,7 @@ export default function ProductsListPage() {
   const category = params.get('category') ?? '';
   const page = Math.max(1, Number(params.get('page')) || 1);
 
-  const [searchText, setSearchText] = useState(params.get('search') ?? '');
-  const search = useDebouncedValue(searchText.trim(), 400);
+  const { text: searchText, setText: setSearchText, value: search } = useUrlSearch('search');
 
   function updateParams(changes: Record<string, string | undefined>, keepPage = false) {
     setParams((prev) => {

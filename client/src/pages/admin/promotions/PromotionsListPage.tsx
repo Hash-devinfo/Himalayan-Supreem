@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Plus, Search, TicketPercent } from 'lucide-react';
 import type { PromotionStatus } from '../../../api/promotions';
@@ -7,7 +6,7 @@ import Pagination from '../../../components/ui/Pagination';
 import { EmptyState, ListSkeleton, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
 import { discountText, stateLabel, stateTone, TYPE_LABELS } from '../../../features/admin/promotions/promotionText';
 import { usePromotionList } from '../../../features/admin/promotions/queries';
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useUrlSearch } from '../../../hooks/useUrlSearch';
 import { formatCount, formatIsoDay } from '../../../lib/format';
 
 const FILTERS: { value?: PromotionStatus; label: string }[] = [
@@ -27,8 +26,7 @@ export default function PromotionsListPage() {
   const [params, setParams] = useSearchParams();
   const status = FILTERS.find((f) => f.value === params.get('status'))?.value;
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const [searchText, setSearchText] = useState(params.get('search') ?? '');
-  const search = useDebouncedValue(searchText.trim(), 400);
+  const { text: searchText, setText: setSearchText, value: search } = useUrlSearch('search');
 
   function updateParams(changes: Record<string, string | undefined>, keepPage = false) {
     setParams((prev) => {
