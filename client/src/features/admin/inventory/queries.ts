@@ -3,6 +3,7 @@ import { stockAlertsApi } from '../../../api/alerts';
 import { batchesApi, inventoryApi, type MovementsQuery } from '../../../api/inventory';
 import { DASHBOARD_KEY } from '../dashboard/queries';
 import { PRODUCTS_KEY } from '../products/queries';
+import { FALLBACK_EXPIRY_WARNING_DAYS, useInventoryRules } from '../settings/useInventoryRules';
 
 export const INVENTORY_KEY = ['inventory'] as const;
 
@@ -35,10 +36,13 @@ export function useStockMutation<TVariables, TResult>(mutationFn: (variables: TV
 }
 // Expiry and low-stock alerts; with includeDismissed the hidden ones are listed too
 export function useInventoryAlerts(includeDismissed: boolean) {
+  const { rules, ready } = useInventoryRules();
+  const days = rules?.expiryWarningDays ?? FALLBACK_EXPIRY_WARNING_DAYS;
   return useQuery({
-    queryKey: [...INVENTORY_KEY, 'alerts', includeDismissed],
+    queryKey: [...INVENTORY_KEY, 'alerts', includeDismissed, days],
+    enabled: ready,
     queryFn: async () => {
-      const [expiry, low] = await Promise.all([stockAlertsApi.expiry(60, includeDismissed), stockAlertsApi.lowStock(includeDismissed)]);
+      const [expiry, low] = await Promise.all([stockAlertsApi.expiry(days, includeDismissed), stockAlertsApi.lowStock(includeDismissed)]);
       return {
         days: expiry.days,
         expiringSoon: expiry.expiringSoon,

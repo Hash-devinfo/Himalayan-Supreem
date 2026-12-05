@@ -23,6 +23,7 @@ import {
   VARIANT_STATUS_LABELS,
   VARIANT_STATUS_TONES,
 } from './variantStatus';
+import { useInventoryRules } from '../settings/useInventoryRules';
 
 // "Himalayan Shilajit Resin", 15, g -> "HSR-15G"
 function suggestSku(productName: string, sizeValue: string, unit: SizeUnit): string {
@@ -71,6 +72,7 @@ interface FormProps {
 }
 
 function VariantForm({ product, variant, onClose, onSaved }: FormProps) {
+  const { rules } = useInventoryRules();
   const queryClient = useQueryClient();
   const isNew = !variant;
   const archived = variant?.status === 'archived';
@@ -287,7 +289,7 @@ function VariantForm({ product, variant, onClose, onSaved }: FormProps) {
             inputMode="numeric"
             value={values.lowStockThreshold}
             onChange={(e) => set('lowStockThreshold', e.target.value)}
-            placeholder={`Store default (${DEFAULT_LOW_STOCK})`}
+            placeholder={`Store default (${rules?.defaultLowStockThreshold ?? DEFAULT_LOW_STOCK})`}
             className={inputClass('lowStockThreshold')}
           />
           <p className="mt-1.5 text-xs text-muted">Warn when this many or fewer are left.</p>

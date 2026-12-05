@@ -7,6 +7,7 @@ import FormAlert from '../../../components/ui/FormAlert';
 import Modal from '../../../components/ui/Modal';
 import { pktDateString } from '../../../lib/format';
 import { useStockMutation } from './queries';
+import { useInventoryRules } from '../settings/useInventoryRules';
 
 function FieldError({ message }: { message?: string }) {
   return message ? <p className="mt-1.5 text-xs text-danger">{message}</p> : null;
@@ -20,6 +21,7 @@ interface FormProps {
 }
 
 function ReceiveForm({ product, variant, onClose, onDone }: FormProps) {
+  const { rules } = useInventoryRules();
   const today = pktDateString();
   const [batchNumber, setBatchNumber] = useState('');
   const [quantity, setQuantity] = useState('');
@@ -113,8 +115,8 @@ function ReceiveForm({ product, variant, onClose, onDone }: FormProps) {
           <FieldError message={fieldErrors.expiryDate} />
         </div>
         <p className="-mt-2 text-xs text-muted sm:col-span-2">
-          Batches stop selling a few days before expiry (7 days unless you change it in Settings), so a batch that expires
-          sooner can't be received.
+          Batches stop selling {rules ? `${rules.sellByCutoffDays} days` : 'a few days'} before expiry (set in Settings), so a batch that
+          expires sooner can't be received.
         </p>
         <div>
           <label htmlFor="b-origin" className="block text-sm font-medium">

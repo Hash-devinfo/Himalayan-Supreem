@@ -8,6 +8,7 @@ import Modal from '../../../components/ui/Modal';
 import Skeleton from '../../../components/ui/Skeleton';
 import { formatDate, formatIsoDay } from '../../../lib/format';
 import { Panel, PanelError } from '../dashboard/DashboardPanel';
+import { useInventoryRules } from '../settings/useInventoryRules';
 import { useInventoryAlerts, useStockMutation } from './queries';
 
 interface AlertRow {
@@ -188,6 +189,7 @@ export default function StockAlertsSection() {
   const [showHidden, setShowHidden] = useState(false);
   const [dismissing, setDismissing] = useState<AlertRow | null>(null);
   const alerts = useInventoryAlerts(showHidden);
+  const { rules } = useInventoryRules();
 
   if (alerts.isPending) {
     return (
@@ -230,7 +232,11 @@ export default function StockAlertsSection() {
           icon={Ban}
           tone="danger"
           title={`Stopped selling (${shown(stoppedSelling)})`}
-          note="Past the sell-by cutoff. Write them off."
+          note={
+            rules
+              ? `In their last ${rules.sellByCutoffDays} days before expiry, so customers can't buy them. Write them off.`
+              : 'Past the sell-by cutoff. Write them off.'
+          }
           empty="Nothing past its cutoff."
           onDismiss={setDismissing}
           rows={stoppedSelling.map((b) => ({

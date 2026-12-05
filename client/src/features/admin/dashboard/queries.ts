@@ -5,6 +5,7 @@ import { refundsApi } from '../../../api/refunds';
 import { reportsApi, type SalesProductRow } from '../../../api/reports';
 import { reviewsAdminApi } from '../../../api/reviews';
 import { daysAgo, pktDateString } from '../../../lib/format';
+import { FALLBACK_EXPIRY_WARNING_DAYS, useInventoryRules } from '../settings/useInventoryRules';
 
 const TWO_MINUTES = 120_000;
 
@@ -74,13 +75,17 @@ export function useStatusMix() {
   });
 }
 
+// The expiry window is the "warn before expiry" setting (60 days unless changed in Settings)
 export function useStockAlerts() {
+  const { rules, ready } = useInventoryRules();
+  const days = rules?.expiryWarningDays ?? FALLBACK_EXPIRY_WARNING_DAYS;
   return useQuery({
-    queryKey: [...DASHBOARD_KEY, 'stock'],
+    queryKey: [...DASHBOARD_KEY, 'stock', days],
     queryFn: async () => {
-      const [expiry, lowStock] = await Promise.all([inventoryApi.expiryAlerts(60), inventoryApi.lowStockAlerts()]);
+      const [expiry, lowStock] = await Promise.all([inventoryApi.expiryAlerts(days), inventoryApi.lowStockAlerts()]);
       return { ...expiry, lowStock: lowStock.items };
     },
+    enabled: ready,
   });
 }
 
