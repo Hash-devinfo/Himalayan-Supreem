@@ -242,3 +242,24 @@ export async function changeProductStatus(
 
   return product;
 }
+// Featured products appear on the home page (GET /api/products?featured=true)
+export async function setProductFeatured(id: string, featured: boolean, actor: ActorContext): Promise<ProductDocument> {
+  const product = await findProductOrThrow(id);
+  if (product.featured === featured) return product;
+  if (featured && product.status === 'archived') {
+    throw new AppError('An archived product cannot be featured', 409);
+  }
+
+  product.featured = featured;
+  await product.save();
+  await recordAudit({
+    admin: actor.adminId,
+    action: 'product.featured',
+    entityType: 'Product',
+    entityId: product.id,
+    before: { featured: !featured },
+    after: { featured },
+    ip: actor.ip,
+  });
+  return product;
+}

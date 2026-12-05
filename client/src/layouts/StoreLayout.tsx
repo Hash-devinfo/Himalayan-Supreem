@@ -3,6 +3,7 @@ import AnnouncementBar from '../features/storefront/layout/AnnouncementBar';
 import StoreHeader from '../features/storefront/layout/StoreHeader';
 import StoreFooter from '../features/storefront/layout/StoreFooter';
 import WhatsAppButton from '../features/storefront/layout/WhatsAppButton';
+import Toaster from '../components/ui/Toaster';
 
 // Storefront shell: top bar, header, page, footer, WhatsApp button.
 // Pages set their own width, so the home page can use full-width sections.
@@ -22,6 +23,7 @@ export default function StoreLayout() {
       </main>
       <StoreFooter />
       <WhatsAppButton />
+      <Toaster />
     </div>
   );
 }

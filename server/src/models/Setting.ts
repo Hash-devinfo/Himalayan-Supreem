@@ -5,6 +5,7 @@ import {
 } from "../constants/enums.js";
 import { DEFAULT_INVENTORY_RULES } from "../constants/inventory.js";
 import { DEFAULT_RISK_RULES } from "../constants/risk.js";
+import { TRUST_ICONS, type SocialPlatform, type TrustIcon } from "../constants/storefront.js";
 
 // One document holds all store-wide settings. Its _id is always "store".
 export const SETTINGS_ID = "store";
@@ -27,6 +28,42 @@ export interface StoreInfo {
   email?: string;
   whatsappNumber?: string; // stored as +923XXXXXXXXX
   supportHours?: string;
+}
+
+// Home page content (storefront). Every text is written by the business; empty = not shown.
+export interface StorefrontImage {
+  url: string; // large, for the hero banner
+  thumbUrl: string; // smaller copy for phones
+  publicId: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+export interface StorefrontHero {
+  headline?: string;
+  subtext?: string;
+  primaryButtonText?: string;
+  primaryButtonLink?: string;
+  secondaryButtonText?: string;
+  secondaryButtonLink?: string;
+  image?: StorefrontImage;
+}
+export interface TrustItem {
+  icon: TrustIcon;
+  title: string;
+  text?: string;
+}
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+export interface StorefrontContent {
+  announcement?: string;
+  hero: StorefrontHero;
+  trustItems: TrustItem[];
+  about: { title?: string; body?: string };
+  faqs: FaqItem[];
+  socialLinks: Partial<Record<SocialPlatform, string>>;
 }
 
 // The business writes these words (design 3.8). Empty = that message is not sent.
@@ -61,6 +98,7 @@ export interface ISetting {
   templates: MessageTemplates;
     postex?: PostexSettings;
   risk: RiskSettings;
+  storefront: StorefrontContent;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -175,6 +213,75 @@ const templatesSchema = new Schema<MessageTemplates>(
   { _id: false },
 );
 
+const text = (max: number) => ({ type: String, trim: true, maxlength: max });
+
+const storefrontSchema = new Schema<StorefrontContent>(
+  {
+    announcement: text(160),
+    hero: {
+      type: new Schema<StorefrontHero>(
+        {
+          headline: text(80),
+          subtext: text(240),
+          primaryButtonText: text(30),
+          primaryButtonLink: text(300),
+          secondaryButtonText: text(30),
+          secondaryButtonLink: text(300),
+          image: {
+            type: new Schema<StorefrontImage>(
+              {
+                url: { type: String, required: true },
+                thumbUrl: { type: String, required: true },
+                publicId: { type: String, required: true },
+                alt: { type: String, required: true, trim: true, maxlength: 150 },
+                width: { type: Number },
+                height: { type: Number },
+              },
+              { _id: false },
+            ),
+          },
+        },
+        { _id: false },
+      ),
+      default: () => ({}),
+    },
+    trustItems: {
+      type: [
+        new Schema<TrustItem>(
+          {
+            icon: { type: String, enum: TRUST_ICONS, required: true },
+            title: { ...text(40), required: true },
+            text: text(120),
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
+    about: {
+      type: new Schema({ title: text(80), body: text(3000) }, { _id: false }),
+      default: () => ({}),
+    },
+    faqs: {
+      type: [
+        new Schema<FaqItem>(
+          { question: { ...text(200), required: true }, answer: { ...text(2000), required: true } },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
+    socialLinks: {
+      type: new Schema(
+        { facebook: text(300), instagram: text(300), tiktok: text(300), youtube: text(300) },
+        { _id: false },
+      ),
+      default: () => ({}),
+    },
+  },
+  { _id: false },
+);
+
 const settingSchema = new Schema<ISetting>(
   {
     _id: { type: String, default: SETTINGS_ID },
@@ -191,6 +298,7 @@ const settingSchema = new Schema<ISetting>(
     inventory: { type: inventorySettingsSchema, default: () => ({}) },
     risk: { type: riskSettingsSchema, default: () => ({}) },
     templates: { type: templatesSchema, default: () => ({}) },
+    storefront: { type: storefrontSchema, default: () => ({}) },
         postex: {
       type: new Schema<PostexSettings>(
         {

@@ -45,6 +45,9 @@ export interface CartView {
   canCheckout: boolean;
 }
 
+type CartResponse = { success: true; cart: CartView };
+
 export const cartApi = {
-  get: () => api.get<{ success: true; cart: CartView }>('/cart'),
+  get: () => api.get<CartResponse>('/cart'),
+  addItem: (variantId: string, quantity: number) => api.post<CartResponse>('/cart/items', { variantId, quantity }),
 };

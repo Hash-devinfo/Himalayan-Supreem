@@ -57,6 +57,10 @@ export const changeProductStatusSchema = z.strictObject({
   status,
 });
 
+export const setFeaturedSchema = z.strictObject({
+  featured: z.boolean('featured must be true or false'),
+});
+
 export const listProductsAdminQuerySchema = z.object({
   status: status.optional(),
   category: objectId('Category').optional(),
@@ -67,12 +71,28 @@ export const listProductsAdminQuerySchema = z.object({
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 export type ChangeProductStatusInput = z.infer<typeof changeProductStatusSchema>;
+export type SetFeaturedInput = z.infer<typeof setFeaturedSchema>;
 export type ListProductsAdminQuery = z.infer<typeof listProductsAdminQuerySchema>;
 
 
 // ── Public storefront ─────────────────────────────────
 
-export const PUBLIC_SORTS = ['relevance', 'newest', 'price_asc', 'price_desc', 'name'] as const;
+export const PUBLIC_SORTS = [
+  'relevance',
+  'featured',
+  'newest',
+  'price_asc',
+  'price_desc',
+  'best_selling',
+  'top_rated',
+  'name',
+] as const;
+export type PublicSort = (typeof PUBLIC_SORTS)[number];
+
+const trueFalse = (label: string) =>
+  z
+    .enum(['true', 'false'], `${label} must be true or false`)
+    .transform((value) => value === 'true');
 
 export const listProductsPublicQuerySchema = z
   .object({
@@ -86,10 +106,8 @@ export const listProductsPublicQuerySchema = z
       .toLowerCase()
       .regex(/^\d+(\.\d+)?-(g|kg|ml|l|pcs)$/, 'Size must look like 250-g or 1-l')
       .optional(),
-    inStock: z
-      .enum(['true', 'false'], 'inStock must be true or false')
-      .transform((value) => value === 'true')
-      .optional(),
+    inStock: trueFalse('inStock').optional(),
+    featured: trueFalse('featured').optional(),
     sort: z.enum(PUBLIC_SORTS, 'Unknown sort option').optional(),
     ...paginationQuery,
   })
@@ -99,3 +117,7 @@ export const listProductsPublicQuerySchema = z
   });
 
 export type ListProductsPublicQuery = z.infer<typeof listProductsPublicQuerySchema>;
+
+export const relatedProductsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(12).default(4),
+});

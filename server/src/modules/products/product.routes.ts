@@ -11,6 +11,7 @@ import { MAX_PRODUCT_IMAGE_MB } from './productImage.service.js';
 import { removeImageSchema, reorderImagesSchema, updateImageSchema } from '../media/image.validation.js';
 import {
   changeProductStatusSchema,
+  setFeaturedSchema,
   createProductSchema,
   updateProductSchema,
 } from './product.validation.js';
@@ -26,6 +27,7 @@ export const productPublicRoutes = Router();
 productPublicRoutes.get('/', publicController.list);
 productPublicRoutes.get('/filters', publicController.filters);
 productPublicRoutes.get('/:slug', publicController.getBySlug);
+productPublicRoutes.get('/:slug/related', publicController.related);
 
 // Admin: /api/admin/products (every route needs a logged-in admin)
 export const productAdminRoutes = Router();
@@ -42,6 +44,7 @@ productAdminRoutes.patch(
   validateBody(changeProductStatusSchema),
   productController.changeStatus
 );
+productAdminRoutes.patch('/:id/featured', validateBody(setFeaturedSchema), productController.setFeatured);
 // Photos of one product (the first is the main photo)
 productAdminRoutes.post('/:id/images', imageUpload(MAX_PRODUCT_IMAGE_MB), productImageController.add);
 productAdminRoutes.patch('/:id/images', validateBody(updateImageSchema), productImageController.update);

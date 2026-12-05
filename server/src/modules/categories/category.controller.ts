@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import * as categoryService from './category.service.js';
 import { actorFrom } from '../../middleware/requireAdmin.js';
 import { parseOrThrow } from '../../middleware/validate.js';
+import { uploadImageFieldsSchema } from '../media/image.validation.js';
 import {
   listCategoriesQuerySchema,
   type ChangeCategoryStatusInput,
@@ -53,4 +54,14 @@ export async function changeStatus(req: Request<IdParams>, res: Response): Promi
   const { status } = req.body as ChangeCategoryStatusInput;
   const category = await categoryService.changeCategoryStatus(req.params.id, status, actorFrom(req));
   res.json({ success: true, category });
+}
+
+// multipart/form-data: "image" (the file) + "alt" (text)
+export async function uploadImage(req: Request<IdParams>, res: Response): Promise<void> {
+  const { alt } = parseOrThrow(uploadImageFieldsSchema, req.body ?? {});
+  res.status(201).json({ success: true, ...(await categoryService.setCategoryImage(req.params.id, req.file, alt, actorFrom(req))) });
+}
+
+export async function removeImage(req: Request<IdParams>, res: Response): Promise<void> {
+  res.json({ success: true, ...(await categoryService.removeCategoryImage(req.params.id, actorFrom(req))) });
 }

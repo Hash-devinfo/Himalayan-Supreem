@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { requireAdmin } from '../../middleware/requireAdmin.js';
 import { validateBody } from '../../middleware/validate.js';
 import * as categoryController from './category.controller.js';
+import { imageUpload } from '../../middleware/imageUpload.js';
+import { MAX_CATEGORY_IMAGE_MB } from './category.service.js';
 import {
   changeCategoryStatusSchema,
   createCategorySchema,
@@ -28,3 +30,6 @@ categoryAdminRoutes.patch(
   validateBody(changeCategoryStatusSchema),
   categoryController.changeStatus
 );
+// The category's photo (multipart fields "image" + "alt"); a new photo replaces the old one
+categoryAdminRoutes.post('/:id/image', imageUpload(MAX_CATEGORY_IMAGE_MB), categoryController.uploadImage);
+categoryAdminRoutes.delete('/:id/image', categoryController.removeImage);

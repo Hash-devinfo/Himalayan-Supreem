@@ -30,6 +30,7 @@ export interface IProduct {
   tags: string[];
   certificates: Types.ObjectId[];
   status: ProductStatus;
+  featured: boolean; // shown in the home page's featured list
   seo?: ProductSeo;
   // Cached from variants (kept up to date by the product service)
   minPrice?: number;
@@ -103,6 +104,7 @@ const productSchema = new Schema<IProduct>(
       enum: PRODUCT_STATUSES,
       default: 'draft',
     },
+    featured: { type: Boolean, default: false },
     seo: seoSchema,
     minPrice: { type: Number, min: 0 },
     maxPrice: { type: Number, min: 0 },
@@ -118,6 +120,7 @@ const productSchema = new Schema<IProduct>(
 
 productSchema.index({ category: 1, status: 1 });
 productSchema.index({ status: 1, minPrice: 1 });
+productSchema.index({ status: 1, featured: 1 });
 productSchema.index(
   { name: 'text', tags: 'text', description: 'text' },
   { weights: { name: 10, tags: 5, description: 1 }, name: 'product_text_search' }

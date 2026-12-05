@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import StoreLayout from './layouts/StoreLayout';
 import HomePage from './pages/storefront/HomePage';
 import ProductListingPage from './pages/storefront/ProductListingPage';
+import ProductPage from './pages/storefront/ProductPage';
 import NotFoundPage from './pages/storefront/NotFoundPage';
 import { LazyAdminApp } from './pages/admin/LazyAdmin';
 
@@ -14,6 +15,7 @@ export const router = createBrowserRouter([
       { path: 'shop', element: <ProductListingPage mode="all" /> },
       { path: 'category/:slug', element: <ProductListingPage key="category" mode="category" /> },
       { path: 'search', element: <ProductListingPage mode="search" /> },
+      { path: 'products/:slug', element: <ProductPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

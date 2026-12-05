@@ -5,6 +5,7 @@ import { parseOrThrow } from '../../middleware/validate.js';
 import {
   listProductsAdminQuerySchema,
   type ChangeProductStatusInput,
+  type SetFeaturedInput,
   type CreateProductInput,
   type UpdateProductInput,
 } from './product.validation.js';
@@ -37,5 +38,11 @@ export async function update(req: Request<IdParams>, res: Response): Promise<voi
 export async function changeStatus(req: Request<IdParams>, res: Response): Promise<void> {
   const { status } = req.body as ChangeProductStatusInput;
   const product = await productService.changeProductStatus(req.params.id, status, actorFrom(req));
+  res.json({ success: true, product });
+}
+
+export async function setFeatured(req: Request<IdParams>, res: Response): Promise<void> {
+  const { featured } = req.body as SetFeaturedInput;
+  const product = await productService.setProductFeatured(req.params.id, featured, actorFrom(req));
   res.json({ success: true, product });
 }

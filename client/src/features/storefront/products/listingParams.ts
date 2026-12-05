@@ -4,7 +4,10 @@ export const PAGE_SIZE = 24;
 
 export const SORT_OPTIONS: { value: ProductSort; label: string; searchOnly?: boolean }[] = [
   { value: 'relevance', label: 'Best match', searchOnly: true },
+  { value: 'featured', label: 'Featured' },
   { value: 'newest', label: 'Newest' },
+  { value: 'best_selling', label: 'Best selling' },
+  { value: 'top_rated', label: 'Top rated' },
   { value: 'price_asc', label: 'Price: low to high' },
   { value: 'price_desc', label: 'Price: high to low' },
   { value: 'name', label: 'Name: A to Z' },

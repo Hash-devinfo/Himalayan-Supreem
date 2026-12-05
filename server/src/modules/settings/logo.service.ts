@@ -5,6 +5,7 @@ import { formatPkMobile } from '../../utils/phone.js';
 import { recordAudit, type ActorContext } from '../audit/audit.service.js';
 import { assertPhoto } from '../media/imageFile.js';
 import { getSettings } from './settings.service.js';
+import { availablePaymentMethods } from '../../providers/payments/index.js';
 
 // The store logo (requirements 4.5). The business supplies it; nothing is invented.
 export const MAX_LOGO_MB = 2;
@@ -35,8 +36,11 @@ export async function removeLogo(actor: ActorContext) {
 }
 
 // Public: what the website header, footer and contact links need. Nothing private.
+// Built field by field: admin-only settings (risk rules, inventory rules, templates, costs) are never sent.
 export async function publicStoreInfo() {
-  const { store } = await getSettings();
+  const settings = await getSettings();
+  const { store } = settings;
+  const social = settings.toObject().storefront?.socialLinks ?? {};
   return {
     name: store.name,
     logo: store.logo ? { url: store.logo.url, thumbUrl: store.logo.thumbUrl, width: store.logo.width, height: store.logo.height } : null,
@@ -44,5 +48,13 @@ export async function publicStoreInfo() {
     whatsappNumber: store.whatsappNumber ? formatPkMobile(store.whatsappNumber) : null,
     whatsappLink: store.whatsappNumber ? `https://wa.me/${store.whatsappNumber.replace('+', '')}` : null,
     supportHours: store.supportHours || null,
+    freeDeliveryThreshold: settings.freeDeliveryThreshold ?? null,
+    paymentMethods: availablePaymentMethods().map((m) => ({ method: m.method, label: m.label })),
+    socialLinks: {
+      facebook: social.facebook || null,
+      instagram: social.instagram || null,
+      tiktok: social.tiktok || null,
+      youtube: social.youtube || null,
+    },
   };
 }

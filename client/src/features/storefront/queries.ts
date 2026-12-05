@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { productsApi, storeApi, type ProductListQuery } from '../../api/storefront';
 import { cartApi } from '../../api/cart';
 import { pagesApi } from '../../api/pages';
@@ -69,5 +69,34 @@ export function useStoreCategory(slug: string | undefined) {
     queryFn: () => productsApi.category(slug!).then((r) => r.category),
     enabled: Boolean(slug),
     staleTime: FIVE_MINUTES,
+  });
+}
+
+// ── One product ───────────────────────────────────────
+
+export function useProduct(slug: string | undefined) {
+  return useQuery({
+    queryKey: ['storefront', 'product', slug],
+    queryFn: () => productsApi.get(slug!).then((r) => r.product),
+    enabled: Boolean(slug),
+  });
+}
+
+export function useRelatedProducts(slug: string | undefined) {
+  return useQuery({
+    queryKey: ['storefront', 'related', slug],
+    queryFn: () => productsApi.related(slug!, 4).then((r) => r.items),
+    enabled: Boolean(slug),
+    staleTime: FIVE_MINUTES,
+  });
+}
+
+// Adds a size to the cart. The server checks stock; the new cart replaces the cached one.
+export function useAddToCart() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ variantId, quantity }: { variantId: string; quantity: number }) =>
+      cartApi.addItem(variantId, quantity).then((r) => r.cart),
+    onSuccess: (cart) => queryClient.setQueryData(CART_KEY, cart),
   });
 }

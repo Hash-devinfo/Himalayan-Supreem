@@ -2,8 +2,12 @@ import { Schema, model, type HydratedDocument } from 'mongoose';
 import { CATEGORY_STATUSES, type CategoryStatus } from '../constants/enums.js';
 
 export interface ImageInfo {
-  url: string;
+  url: string; // large copy (category banner)
+  thumbUrl?: string; // small copy (category cards)
   publicId: string;
+  alt: string;
+  width?: number;
+  height?: number;
 }
 
 export interface ICategory {
@@ -22,7 +26,11 @@ export type CategoryDocument = HydratedDocument<ICategory>;
 const imageSchema = new Schema<ImageInfo>(
   {
     url: { type: String, required: true },
+    thumbUrl: { type: String },
     publicId: { type: String, required: true },
+    alt: { type: String, required: [true, 'Image alt text is required'], trim: true, maxlength: 150 },
+    width: { type: Number },
+    height: { type: Number },
   },
   { _id: false }
 );
