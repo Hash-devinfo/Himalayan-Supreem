@@ -16,6 +16,14 @@ export interface MessageTemplate {
   whatsappReady: boolean;
 }
 
+export interface TemplatePreview {
+  key: TemplateKey;
+  usingSampleData: boolean;
+  emailSubject: string | null; // null = not written yet
+  emailBody: string | null;
+  whatsappBody: string | null;
+}
+
 export interface PlaceholderInfo {
   placeholder: string; // e.g. "{{orderNumber}}"
   meaning: string;
@@ -62,6 +70,9 @@ export const notificationsApi = {
     api.get<{ success: true; templates: MessageTemplate[]; placeholders: PlaceholderInfo[] }>('/admin/notifications/templates'),
   updateTemplate: (key: TemplateKey, body: TemplateUpdate) =>
     api.put<{ success: true; template: MessageTemplate }>(`/admin/notifications/templates/${key}`, body),
+  // The saved wording filled in with a real order's details, or with fictional sample values
+  previewTemplate: (key: TemplateKey, order?: string) =>
+    api.post<{ success: true; preview: TemplatePreview }>(`/admin/notifications/templates/${key}/preview`, order ? { order } : {}),
 
   log: (query: NotificationListQuery) =>
     api.get<{ success: true; notifications: NotificationLogItem[]; total: number; page: number; pages: number }>(

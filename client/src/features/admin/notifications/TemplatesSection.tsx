@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Mail, MessageCircle, Pencil } from 'lucide-react';
+import { Eye, Mail, MessageCircle, Pencil } from 'lucide-react';
 import type { MessageTemplate } from '../../../api/notifications';
 import Badge from '../../../components/ui/Badge';
 import { ListSkeleton, Panel, PanelError } from '../dashboard/DashboardPanel';
 import { useTemplates } from './queries';
 import TemplateDialog from './TemplateDialog';
+import TemplatePreviewDialog from './TemplatePreviewDialog';
 
 function ChannelState({ icon: Icon, label, available, ready }: { icon: typeof Mail; label: string; available: boolean; ready: boolean }) {
   if (!available) return null;
@@ -20,6 +21,7 @@ function ChannelState({ icon: Icon, label, available, ready }: { icon: typeof Ma
 export default function TemplatesSection({ onNotice }: { onNotice: (message: string) => void }) {
   const templates = useTemplates();
   const [editing, setEditing] = useState<MessageTemplate | null>(null);
+  const [previewing, setPreviewing] = useState<MessageTemplate | null>(null);
   const notReady = templates.data?.templates.filter((t) => (t.email && !t.emailReady) || (t.whatsapp && !t.whatsappReady)).length ?? 0;
 
   return (
@@ -49,10 +51,22 @@ export default function TemplatesSection({ onNotice }: { onNotice: (message: str
                     <ChannelState icon={MessageCircle} label="WhatsApp" available={t.whatsapp} ready={t.whatsappReady} />
                   </div>
                 </div>
-                <button type="button" onClick={() => setEditing(t)} className="btn-secondary gap-1.5 px-3 py-1.5 text-sm">
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  Edit
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewing(t)}
+                    disabled={!t.emailReady && !t.whatsappReady}
+                    title={!t.emailReady && !t.whatsappReady ? 'Write the message first' : undefined}
+                    className="btn-secondary gap-1.5 px-3 py-1.5 text-sm"
+                  >
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    Preview
+                  </button>
+                  <button type="button" onClick={() => setEditing(t)} className="btn-secondary gap-1.5 px-3 py-1.5 text-sm">
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    Edit
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -71,6 +85,8 @@ export default function TemplatesSection({ onNotice }: { onNotice: (message: str
           }}
         />
       )}
+
+      {previewing && <TemplatePreviewDialog template={previewing} onClose={() => setPreviewing(null)} />}
     </>
   );
 }
