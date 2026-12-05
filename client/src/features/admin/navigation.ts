@@ -1,4 +1,5 @@
 import {
+  Banknote,
   Bell,
   Boxes,
   ChartLine,
@@ -61,6 +62,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         path: "refunds",
         icon: Undo2,
         description: "Refunds for damaged or incorrect products",
+      },
+            {
+        label: "COD to collect",
+        path: "cod",
+        icon: Banknote,
+        description: "Delivered COD orders the courier has not paid yet",
       },
       {
         label: "Reviews",

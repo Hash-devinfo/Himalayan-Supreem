@@ -31,6 +31,7 @@ import ReportsPage from "./reports/ReportsPage";
 import CertificatesListPage from "./certificates/CertificatesListPage";
 import CertificateFormPage from "./certificates/CertificateFormPage";
 import NewOrderPage from "./orders/NewOrderPage";
+import CodPendingPage from "./cod/CodPendingPage";
 
 // Paths here are relative to /admin
 export default function AdminApp() {
@@ -44,14 +45,18 @@ export default function AdminApp() {
         <Route element={<RequireAdmin />}>
           {/* Print pages: logged in, but without the sidebar */}
           <Route path="orders/:orderNumber/invoice" element={<InvoicePage />} />
-          <Route path="orders/:orderNumber/packing-slip" element={<PackingSlipPage />} />
+          <Route
+            path="orders/:orderNumber/packing-slip"
+            element={<PackingSlipPage />}
+          />
 
           <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
 
             {/* Orders */}
             <Route path="orders" element={<OrdersListPage />} />
-                        <Route path="orders/new" element={<NewOrderPage />} />
+            <Route path="orders/new" element={<NewOrderPage />} />
+            <Route path="cod" element={<CodPendingPage />} />
             <Route path="orders/:orderNumber" element={<OrderDetailPage />} />
             {/* Customers */}
             <Route path="customers" element={<CustomersListPage />} />
@@ -65,22 +70,31 @@ export default function AdminApp() {
             <Route path="products" element={<ProductsListPage />} />
             <Route path="products/new" element={<ProductFormPage />} />
             <Route path="products/:productId" element={<ProductFormPage />} />
-                        {/* Promotions */}
+            {/* Promotions */}
             <Route path="promotions" element={<PromotionsListPage />} />
             <Route path="promotions/new" element={<PromotionFormPage />} />
-            <Route path="promotions/:promotionId" element={<PromotionFormPage />} />
+            <Route
+              path="promotions/:promotionId"
+              element={<PromotionFormPage />}
+            />
             {/* Categories */}
             <Route path="categories" element={<CategoriesPage />} />
-                        {/* Certificates */}
-                                    <Route path="certificates/new" element={<CertificateFormPage />} />
-            <Route path="certificates/:certificateId" element={<CertificateFormPage />} />
+            {/* Certificates */}
+            <Route path="certificates/new" element={<CertificateFormPage />} />
+            <Route
+              path="certificates/:certificateId"
+              element={<CertificateFormPage />}
+            />
             <Route path="certificates" element={<CertificatesListPage />} />
             {/* Inventory */}
             <Route path="inventory" element={<InventoryPage />} />
-            <Route path="inventory/:productId/:variantId" element={<SizeStockPage />} />
+            <Route
+              path="inventory/:productId/:variantId"
+              element={<SizeStockPage />}
+            />
             {/* Delivery */}
             <Route path="delivery" element={<DeliveryPage />} />
-                        {/* Reports */}
+            {/* Reports */}
             <Route path="reports" element={<ReportsPage />} />
             <Route path="reports/:report" element={<ReportsPage />} />
             {/* Settings */}
@@ -88,9 +102,8 @@ export default function AdminApp() {
             {/* Policy pages */}
             <Route path="pages" element={<PolicyPagesPage />} />
             <Route path="pages/:slug" element={<PolicyPageEditPage />} />
-                        {/* Notifications */}
+            {/* Notifications */}
             <Route path="notifications" element={<NotificationsPage />} />
-            
           </Route>
         </Route>
 
