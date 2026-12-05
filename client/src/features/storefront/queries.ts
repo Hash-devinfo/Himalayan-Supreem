@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { storeApi } from '../../api/storefront';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { productsApi, storeApi, type ProductListQuery } from '../../api/storefront';
 import { cartApi } from '../../api/cart';
 import { pagesApi } from '../../api/pages';
 
@@ -42,5 +42,32 @@ export function useCart() {
   return useQuery({
     queryKey: CART_KEY,
     queryFn: () => cartApi.get().then((r) => r.cart),
+  });
+}
+
+// ── Product lists ─────────────────────────────────────
+
+export function useProducts(query: ProductListQuery) {
+  return useQuery({
+    queryKey: ['storefront', 'products', query],
+    queryFn: () => productsApi.list(query),
+    placeholderData: keepPreviousData, // keep the old cards while new filters load
+  });
+}
+
+export function useFilterOptions() {
+  return useQuery({
+    queryKey: ['storefront', 'filters'],
+    queryFn: () => productsApi.filters(),
+    staleTime: FIVE_MINUTES,
+  });
+}
+
+export function useStoreCategory(slug: string | undefined) {
+  return useQuery({
+    queryKey: ['storefront', 'category', slug],
+    queryFn: () => productsApi.category(slug!).then((r) => r.category),
+    enabled: Boolean(slug),
+    staleTime: FIVE_MINUTES,
   });
 }
