@@ -134,7 +134,7 @@ export default function PostexCitiesCard({ status }: { status: PostexStatus }) {
         </button>
       }
     >
-      <div className="space-y-3 p-4">
+      <div className={sync.isError || syncResult || matched.length > 0 ? 'space-y-3 p-4' : 'hidden'}>
         {sync.isError && <FormAlert tone="danger" className="">{errorText(sync.error)}</FormAlert>}
         {syncResult && (
           <FormAlert tone="success" className="">

@@ -1,5 +1,7 @@
 import PostexAddressesCard from "../../../features/admin/postex/PostexAddressesCard";
+import PostexAttentionCard from "../../../features/admin/postex/PostexAttentionCard";
 import PostexCitiesCard from "../../../features/admin/postex/PostexCitiesCard";
+import PostexLogCard from "../../../features/admin/postex/PostexLogCard";
 import PostexConnectionCard from "../../../features/admin/postex/PostexConnectionCard";
 import {
   usePostexCheck,
@@ -54,7 +56,9 @@ export default function PostexPage() {
               checking={check.isPending}
             />
           </div>
+          <PostexAttentionCard configured={status.data.postex.configured} />
           <PostexCitiesCard status={status.data.postex} />
+          <PostexLogCard />
         </>
       )}
     </div>

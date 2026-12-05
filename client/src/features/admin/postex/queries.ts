@@ -1,5 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { postexApi, type PostexSettingsUpdate } from '../../../api/postex';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { postexApi, type IntegrationLogQuery, type PostexSettingsUpdate } from '../../../api/postex';
+import { COD_PENDING_KEY } from '../cod/queries';
+import { DASHBOARD_KEY } from '../dashboard/queries';
+import { ORDERS_KEY } from '../orders/queries';
 
 export const POSTEX_KEY = ['postex'] as const;
 
@@ -42,6 +45,32 @@ export function usePostexCityMutation<TVariables, TResult>(mutationFn: (variable
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: POSTEX_KEY });
       void queryClient.invalidateQueries({ queryKey: ['delivery'] });
+    },
+  });
+}
+
+export function usePostexAttention(enabled: boolean) {
+  return useQuery({ queryKey: [...POSTEX_KEY, 'attention'], queryFn: postexApi.attention, enabled });
+}
+
+export function useIntegrationLogs(query: IntegrationLogQuery) {
+  return useQuery({
+    queryKey: [...POSTEX_KEY, 'logs', query],
+    queryFn: () => postexApi.logs(query),
+    placeholderData: keepPreviousData,
+  });
+}
+
+// A sync can move orders (Shipped, Delivered, paid), so orders, COD and the dashboard refresh too
+export function usePostexSync<TResult>(mutationFn: () => Promise<TResult>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: POSTEX_KEY });
+      void queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
+      void queryClient.invalidateQueries({ queryKey: COD_PENDING_KEY });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
     },
   });
 }

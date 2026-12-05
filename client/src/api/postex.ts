@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, withQuery } from './client';
 
 // PostEx courier integration (server: /api/admin/integrations/postex)
 const BASE = '/admin/integrations/postex';
@@ -58,6 +58,81 @@ export interface CityMatchResult {
   city: { id: string; name: string; postex?: { name?: string; delivers: boolean; manual: boolean; checkedAt?: string } };
 }
 
+export type AttentionReason =
+  | 'attempted'
+  | 'under_review'
+  | 'check_status'
+  | 'returned'
+  | 'not_picked_up'
+  | 'no_movement'
+  | 'tracking_error'
+  | 'payment_overdue'
+  | 'payment_error';
+
+export interface AttentionItem {
+  orderNumber: string;
+  status: string; // the order status, as a label
+  customerName: string;
+  trackingNumber?: string;
+  postexStatus?: string;
+  reason: AttentionReason;
+  message: string; // what to do, in plain words
+  detail?: string;
+}
+
+export interface TrackingSyncSummary {
+  checked: number;
+  shipped: number;
+  delivered: number;
+  deliveryFailed: number;
+  bookingsCancelled: number;
+  failed: number;
+}
+
+export interface PaymentSyncSummary {
+  checked: number;
+  settled: number;
+  failed: number;
+}
+
+export const INTEGRATION_ACTIONS = [
+  'check_connection',
+  'get_cities',
+  'get_addresses',
+  'book_shipment',
+  'find_booking',
+  'cancel_shipment',
+  'sync_status',
+  'sync_payments',
+  'airway_bill',
+  'load_sheet',
+  'shipper_advice',
+] as const;
+export type IntegrationAction = (typeof INTEGRATION_ACTIONS)[number];
+
+// One call to PostEx (kept 180 days). Short summaries only: never tokens or full customer data.
+export interface IntegrationLogItem {
+  _id: string;
+  action: IntegrationAction;
+  orderNumber?: string;
+  status: 'success' | 'failed';
+  httpStatus?: number;
+  requestSummary?: string;
+  responseSummary?: string;
+  error?: string;
+  attempt: number;
+  durationMs: number;
+  createdAt: string;
+}
+
+export interface IntegrationLogQuery {
+  action?: IntegrationAction;
+  status?: 'success' | 'failed';
+  order?: string;
+  page?: number;
+  limit?: number;
+}
+
 export const postexApi = {
   status: () => api.get<{ success: true; postex: PostexStatus }>(BASE),
   // Reads only: creates nothing at PostEx, safe with a live token
@@ -72,4 +147,14 @@ export const postexApi = {
   // postexCityName null = undo a hand match (the next sync decides again)
   matchCity: (cityId: string, postexCityName: string | null) =>
     api.patch<CityMatchResult>(`${BASE}/cities/${encodeURIComponent(cityId)}`, { postexCityName }),
+
+  // PostEx parcels that need the admin (failed attempts, not picked up, unpaid COD, errors)
+  attention: () => api.get<{ success: true; count: number; items: AttentionItem[] }>(`${BASE}/attention`),
+  // The same checks the server runs by itself (tracking every 2 hours, payments each morning)
+  syncTracking: () => api.post<{ success: true; summary: TrackingSyncSummary }>(`${BASE}/sync-tracking`),
+  syncPayments: () => api.post<{ success: true; summary: PaymentSyncSummary }>(`${BASE}/sync-payments`),
+  logs: (query: IntegrationLogQuery = {}) =>
+    api.get<{ success: true; items: IntegrationLogItem[]; page: number; limit: number; total: number; totalPages: number }>(
+      withQuery(`${BASE}/logs`, query),
+    ),
 };
