@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { Undo2 } from 'lucide-react';
 import type { OrderDetail, OrderStatus } from '../../../api/orders';
 import Badge from '../../../components/ui/Badge';
-import FormAlert from '../../../components/ui/FormAlert';
 import { ListSkeleton, Panel, PanelError } from '../dashboard/DashboardPanel';
 import { formatDate, formatRs } from '../../../lib/format';
+import { toast } from '../../../lib/toast';
 import { useRefundList } from './queries';
 import { NewRefundDialog } from './RefundDialogs';
 import { OPEN_REFUND, REFUND_REASON_LABELS, REFUND_STATUS_LABELS, REFUND_STATUS_TONES } from './refundLabels';
@@ -17,13 +17,6 @@ export default function OrderRefundsCard({ order }: { order: OrderDetail }) {
   const relevant = REFUND_STATUSES.includes(order.status);
   const refunds = useRefundList({ order: order.orderNumber, limit: 10 }, relevant);
   const [open, setOpen] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!notice) return;
-    const id = window.setTimeout(() => setNotice(null), 6000);
-    return () => window.clearTimeout(id);
-  }, [notice]);
 
   if (!relevant) return null;
 
@@ -33,13 +26,6 @@ export default function OrderRefundsCard({ order }: { order: OrderDetail }) {
 
   return (
     <Panel title="Refunds" subtitle="Only for damaged or incorrect products">
-      {notice && (
-        <div className="px-4 pt-3">
-          <FormAlert tone="success" className="">
-            {notice}
-          </FormAlert>
-        </div>
-      )}
 
       {refunds.isPending ? (
         <ListSkeleton rows={1} />
@@ -80,7 +66,7 @@ export default function OrderRefundsCard({ order }: { order: OrderDetail }) {
         onClose={() => setOpen(false)}
         onDone={(message) => {
           setOpen(false);
-          setNotice(message);
+          toast.success(message);
         }}
       />
     </Panel>

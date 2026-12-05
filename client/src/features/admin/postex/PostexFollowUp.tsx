@@ -6,6 +6,7 @@ import { postexApi, type TrackResult } from '../../../api/postex';
 import FormAlert from '../../../components/ui/FormAlert';
 import Modal from '../../../components/ui/Modal';
 import { formatDate, formatDateTime, formatRs } from '../../../lib/format';
+import { toast } from '../../../lib/toast';
 import { usePostexOrderMutation } from './queries';
 
 const errorText = (error: unknown) => (error instanceof ApiError ? error.message : 'Could not reach the server. Try again.');
@@ -85,7 +86,7 @@ function AdviceForm({ orderNumber, onDone }: { orderNumber: string; onDone: (tex
 
 // ── Tracking, advice and payment for a PostEx parcel ─
 
-export default function PostexFollowUp({ order, onNotice }: { order: OrderDetail; onNotice: (text: string) => void }) {
+export default function PostexFollowUp({ order }: { order: OrderDetail }) {
   const f = order.fulfillment;
   const t = f?.courierTracking;
   const s = f?.courierSettlement;
@@ -154,7 +155,10 @@ export default function PostexFollowUp({ order, onNotice }: { order: OrderDetail
               type="button"
               onClick={() =>
                 track.mutate(undefined, {
-                  onSuccess: (r) => onNotice(r.applied ? APPLIED_TEXT[r.applied] : r.error ? `Check failed: ${r.error}` : `PostEx says: ${r.postexStatus ?? 'no change'}.`),
+                  onSuccess: (r) =>
+                    r.error && !r.applied
+                      ? toast.error(`Check failed: ${r.error}`)
+                      : toast.success(r.applied ? APPLIED_TEXT[r.applied] : `PostEx says: ${r.postexStatus ?? 'no change'}.`),
                 })
               }
               disabled={track.isPending}
@@ -207,7 +211,9 @@ export default function PostexFollowUp({ order, onNotice }: { order: OrderDetail
               onClick={() =>
                 payment.mutate(undefined, {
                   onSuccess: (r) =>
-                    onNotice(r.error ? `Payment check failed: ${r.error}` : r.remitted ? 'PostEx has paid: the COD is now marked as paid to you.' : 'PostEx has not paid this one yet.'),
+                    r.error
+                      ? toast.error(`Payment check failed: ${r.error}`)
+                      : toast.success(r.remitted ? 'PostEx has paid: the COD is now marked as paid to you.' : 'PostEx has not paid this one yet.'),
                 })
               }
               disabled={payment.isPending}
@@ -226,7 +232,7 @@ export default function PostexFollowUp({ order, onNotice }: { order: OrderDetail
           orderNumber={order.orderNumber}
           onDone={(text) => {
             setAdviceOpen(false);
-            onNotice(text);
+            toast.success(text);
           }}
         />
       </Modal>

@@ -8,6 +8,7 @@ import Badge from '../../../components/ui/Badge';
 import FormAlert from '../../../components/ui/FormAlert';
 import Modal from '../../../components/ui/Modal';
 import { formatDateTime } from '../../../lib/format';
+import { toast } from '../../../lib/toast';
 import { Panel } from '../dashboard/DashboardPanel';
 import PostexFollowUp from './PostexFollowUp';
 import { usePostexOrderMutation, usePostexStatus } from './queries';
@@ -65,7 +66,6 @@ export default function PostexOrderCard({ order }: { order: OrderDetail }) {
   const status = usePostexStatus();
   const book = usePostexOrderMutation(() => postexApi.book(order.orderNumber));
   const [cancelling, setCancelling] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const booking = order.fulfillment?.booking;
   const postex = status.data?.postex;
@@ -86,7 +86,6 @@ export default function PostexOrderCard({ order }: { order: OrderDetail }) {
       }
     >
       <div className="space-y-3 p-4 text-sm">
-        {notice && <FormAlert tone="success" className="">{notice}</FormAlert>}
         {book.isError && <FormAlert tone="danger" className="">{errorText(book.error)}</FormAlert>}
 
         {/* Where the booking stands */}
@@ -145,10 +144,9 @@ export default function PostexOrderCard({ order }: { order: OrderDetail }) {
             <button
               type="button"
               onClick={() => {
-                setNotice(null);
                 book.mutate(undefined, {
                   onSuccess: (r) =>
-                    setNotice(
+                    toast.success(
                       r.foundEarlierBooking
                         ? `PostEx had already created this parcel: ${r.booking?.trackingNumber}. Nothing was booked twice.`
                         : `Booked with PostEx: ${r.booking?.trackingNumber}`,
@@ -179,7 +177,7 @@ export default function PostexOrderCard({ order }: { order: OrderDetail }) {
           <p className="text-xs text-muted">Or ship with any courier by typing the tracking number (Ship button above).</p>
         )}
 
-        <PostexFollowUp order={order} onNotice={setNotice} />
+        <PostexFollowUp order={order} />
       </div>
 
       <Modal open={cancelling} onClose={() => setCancelling(false)} title="Cancel the PostEx booking?" description="Only before the rider picks the parcel up.">
@@ -187,7 +185,7 @@ export default function PostexOrderCard({ order }: { order: OrderDetail }) {
           orderNumber={order.orderNumber}
           onDone={() => {
             setCancelling(false);
-            setNotice('Booking cancelled.');
+            toast.success('Booking cancelled.');
           }}
         />
       </Modal>

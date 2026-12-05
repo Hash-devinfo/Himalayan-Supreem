@@ -7,6 +7,7 @@ import AdminLayout from "../../layouts/AdminLayout";
 import AdminLoginPage from "./AdminLoginPage";
 import ForgotPasswordPage from "./ForgotPasswordPage";
 import ResetPasswordPage from "./ResetPasswordPage";
+import Toaster from "../../components/ui/Toaster";
 
 // Each section is loaded only when it is first opened, so the admin starts faster.
 const AdminDashboardPage = lazy(() => import("./AdminDashboardPage"));
@@ -170,6 +171,7 @@ export default function AdminApp() {
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </Suspense>
+      <Toaster />
     </AdminAuthProvider>
   );
 }

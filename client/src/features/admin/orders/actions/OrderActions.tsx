@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { MessageSquareWarning, PackageCheck, PackageX, PhoneCall, RotateCcw, Truck, Wallet, CircleCheck } from 'lucide-react';
 import type { OrderDetail } from '../../../../api/orders';
-import FormAlert from '../../../../components/ui/FormAlert';
+import { toast } from '../../../../lib/toast';
 import { formatRs, timeAgo } from '../../../../lib/format';
 import { CANCELLATION_SOURCE_LABELS, COURIER_LABELS, FAILURE_REASON_LABELS } from '../orderLabels';
 import { AWAITING_CALL, CANCELLABLE, COD_COLLECTED, MAX_UNANSWERED_CALLS, countUnanswered } from '../orderStatus';
@@ -66,19 +66,12 @@ function nextStep(order: OrderDetail, requestOpen: boolean, codHeld: boolean): {
 
 export default function OrderActions({ order }: { order: OrderDetail }) {
   const [dialog, setDialog] = useState<DialogName>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  // The green confirmation disappears after a few seconds
-  useEffect(() => {
-    if (!notice) return;
-    const id = window.setTimeout(() => setNotice(null), 6000);
-    return () => window.clearTimeout(id);
-  }, [notice]);
+  
 
   const close = () => setDialog(null);
   const done = (message: string) => {
     setDialog(null);
-    setNotice(message);
+       toast.success(message);
   };
 
   const status = order.status;
@@ -90,11 +83,7 @@ export default function OrderActions({ order }: { order: OrderDetail }) {
 
   return (
     <div className="space-y-3">
-      {notice && (
-        <FormAlert tone="success" className="">
-          {notice}
-        </FormAlert>
-      )}
+      
 
       {request && cancellable && (
         <div className="rounded-2xl border border-danger/30 bg-danger-soft p-4">
