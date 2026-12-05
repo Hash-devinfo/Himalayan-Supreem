@@ -9,6 +9,7 @@ import FormAlert from '../../../components/ui/FormAlert';
 import Modal from '../../../components/ui/Modal';
 import { formatDateTime } from '../../../lib/format';
 import { Panel } from '../dashboard/DashboardPanel';
+import PostexFollowUp from './PostexFollowUp';
 import { usePostexOrderMutation, usePostexStatus } from './queries';
 
 const errorText = (error: unknown) => (error instanceof ApiError ? error.message : 'Could not reach the server. Try again.');
@@ -177,6 +178,8 @@ export default function PostexOrderCard({ order }: { order: OrderDetail }) {
         {packing && !booked && (
           <p className="text-xs text-muted">Or ship with any courier by typing the tracking number (Ship button above).</p>
         )}
+
+        <PostexFollowUp order={order} onNotice={setNotice} />
       </div>
 
       <Modal open={cancelling} onClose={() => setCancelling(false)} title="Cancel the PostEx booking?" description="Only before the rider picks the parcel up.">

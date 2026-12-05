@@ -1,5 +1,5 @@
 import { api, withQuery } from './client';
-import type { PostexBooking } from './orders';
+import type { OrderDetail, OrderStatus, PostexBooking, PostexSettlement, PostexTracking } from './orders';
 
 // PostEx courier integration (server: /api/admin/integrations/postex)
 const BASE = '/admin/integrations/postex';
@@ -143,6 +143,27 @@ export interface BookingResult {
   foundEarlierBooking?: boolean; // an earlier unanswered attempt had created the parcel after all
 }
 
+export interface TrackResult {
+  success: true;
+  orderNumber: string;
+  postexStatus?: string;
+  applied: 'shipped' | 'delivered' | 'delivery_failed' | 'booking_cancelled' | null; // what changed on the order
+  error?: string;
+  status: OrderStatus;
+  statusLabel: string;
+  tracking: PostexTracking | null;
+}
+
+export interface PaymentCheckResult {
+  success: true;
+  orderNumber: string;
+  settled: boolean;
+  remitted: boolean; // true = this check marked the COD as paid by PostEx
+  error?: string;
+  payment: OrderDetail['payment'];
+  settlement: PostexSettlement | null;
+}
+
 export const postexApi = {
   status: () => api.get<{ success: true; postex: PostexStatus }>(BASE),
   // Reads only: creates nothing at PostEx, safe with a live token
@@ -173,4 +194,9 @@ export const postexApi = {
   cancelBooking: (idOrNumber: string, reason: string) => api.post<BookingResult>(`${orderPath(idOrNumber)}/cancel-booking`, { reason }),
   // The parcel label PDF (opens in a new tab; the admin cookie goes with it)
   airwayBillUrl: (idOrNumber: string) => `/api${orderPath(idOrNumber)}/airway-bill`,
+  track: (idOrNumber: string) => api.post<TrackResult>(`${orderPath(idOrNumber)}/track`),
+  // After a failed delivery attempt: ask PostEx to try again, or to send the parcel back
+  shipperAdvice: (idOrNumber: string, body: { decision: 'retry' | 'return'; remarks: string }) =>
+    api.post<{ success: true; orderNumber: string; advice: PostexTracking['advice'] }>(`${orderPath(idOrNumber)}/shipper-advice`, body),
+  paymentStatus: (idOrNumber: string) => api.post<PaymentCheckResult>(`${orderPath(idOrNumber)}/payment-status`),
 };
