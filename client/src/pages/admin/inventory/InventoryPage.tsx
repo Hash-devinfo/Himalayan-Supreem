@@ -1,146 +1,18 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Ban, CalendarClock, ChevronDown, CircleCheck, PackageMinus, Search, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import type { AdminProduct } from '../../../api/catalog';
 import type { MovementType } from '../../../api/inventory';
 import Badge from '../../../components/ui/Badge';
 import Skeleton from '../../../components/ui/Skeleton';
 import { EmptyState, ListSkeleton, Panel, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
-import { useStockAlerts } from '../../../features/admin/dashboard/queries';
 import { MOVEMENT_LABELS } from '../../../features/admin/inventory/batchStatus';
 import MovementsTable from '../../../features/admin/inventory/MovementsTable';
 import RunDailyCheckButton from '../../../features/admin/inventory/RunDailyCheckButton';
+import StockAlertsSection from '../../../features/admin/inventory/StockAlertsSection';
 import { PRODUCT_STATUS_LABELS } from '../../../features/admin/products/productStatus';
 import { useProduct, useProductList } from '../../../features/admin/products/queries';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { formatIsoDay } from '../../../lib/format';
-
-// ── Alerts ───────────────────────────────────────────
-
-interface AlertRow {
-  key: string;
-  title: string;
-  detail: string;
-  value: string;
-  to: string;
-}
-
-function AlertPanel({
-  icon: Icon,
-  tone,
-  title,
-  note,
-  rows,
-  empty,
-}: {
-  icon: LucideIcon;
-  tone: 'danger' | 'warning';
-  title: string;
-  note?: string;
-  rows: AlertRow[];
-  empty: string;
-}) {
-  return (
-    <Panel title={title} subtitle={note}>
-      {rows.length === 0 ? (
-        <p className="flex items-center gap-2 px-4 py-6 text-sm text-muted">
-          <CircleCheck className="h-4 w-4 text-sage" aria-hidden="true" />
-          {empty}
-        </p>
-      ) : (
-        <ul className="divide-y divide-line">
-          {rows.map((row) => (
-            <li key={row.key}>
-              <Link to={row.to} className="flex items-start justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-canvas">
-                <span className="flex min-w-0 gap-2">
-                  <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone === 'danger' ? 'text-danger' : 'text-warning'}`} aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block truncate">{row.title}</span>
-                    <span className="block truncate text-xs text-muted">{row.detail}</span>
-                  </span>
-                </span>
-                <span className="shrink-0 text-xs font-medium tabular-nums">{row.value}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-// Expiry alerts carry names but no IDs, so they open a product search
-const productSearch = (name: string) => `/admin/products?search=${encodeURIComponent(name)}`;
-
-function Alerts() {
-  const alerts = useStockAlerts();
-
-  if (alerts.isPending) {
-    return (
-      <div className="grid gap-6 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-48 w-full rounded-2xl" />
-        ))}
-      </div>
-    );
-  }
-  if (alerts.isError) {
-    return (
-      <div className="card">
-        <PanelError error={alerts.error} onRetry={() => void alerts.refetch()} />
-      </div>
-    );
-  }
-
-  const { stoppedSelling, expiringSoon, lowStock, days } = alerts.data;
-
-  return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <AlertPanel
-        icon={Ban}
-        tone="danger"
-        title={`Stopped selling (${stoppedSelling.length})`}
-        note="Past the sell-by cutoff. Write them off."
-        empty="Nothing past its cutoff."
-        rows={stoppedSelling.map((b) => ({
-          key: b.batchId,
-          title: `${b.product} · ${b.label}`,
-          detail: `Batch ${b.batchNumber} · expires ${formatIsoDay(b.expiryDate)}`,
-          value: `${b.quantityRemaining} left`,
-          to: productSearch(b.product),
-        }))}
-      />
-      <AlertPanel
-        icon={CalendarClock}
-        tone="warning"
-        title={`Expiring within ${days} days (${expiringSoon.length})`}
-        note="Sell these first, or plan a discount."
-        empty={`Nothing expiring in the next ${days} days.`}
-        rows={expiringSoon.map((b) => ({
-          key: b.batchId,
-          title: `${b.product} · ${b.label}`,
-          detail: `Batch ${b.batchNumber} · stops selling ${formatIsoDay(b.stopsSellingOn)}`,
-          value: `${b.daysToExpiry} days`,
-          to: productSearch(b.product),
-        }))}
-      />
-      <AlertPanel
-        icon={PackageMinus}
-        tone="warning"
-        title={`Low stock (${lowStock.length})`}
-        note="At or below the alert level. Reorder soon."
-        empty="Every size is above its alert level."
-        rows={lowStock.map((v) => ({
-          key: v.variantId,
-          title: `${v.product} · ${v.label}`,
-          detail: `SKU ${v.sku} · alert at ${v.threshold}`,
-          value: `${v.availableQty} left`,
-          to: `/admin/inventory/${v.productId}/${v.variantId}`,
-        }))}
-      />
-    </div>
-  );
-}
 
 // ── Stock by product ─────────────────────────────────
 
@@ -274,7 +146,7 @@ export default function InventoryPage() {
         <RunDailyCheckButton />
       </header>
 
-      <Alerts />
+      <StockAlertsSection />
 
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-2">
