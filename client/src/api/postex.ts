@@ -1,4 +1,4 @@
-import { api, withQuery } from './client';
+import { api, ApiError, withQuery } from './client';
 import type { OrderDetail, OrderStatus, PostexBooking, PostexSettlement, PostexTracking } from './orders';
 
 // PostEx courier integration (server: /api/admin/integrations/postex)
@@ -200,3 +200,20 @@ export const postexApi = {
     api.post<{ success: true; orderNumber: string; advice: PostexTracking['advice'] }>(`${orderPath(idOrNumber)}/shipper-advice`, body),
   paymentStatus: (idOrNumber: string) => api.post<PaymentCheckResult>(`${orderPath(idOrNumber)}/payment-status`),
 };
+
+// The load sheet for the PostEx rider, as a PDF file. No order list = every booked parcel still in Packing.
+// (A PDF, not JSON, so it is fetched here rather than through api.post.)
+export async function fetchLoadSheet(orders?: string[]): Promise<Blob> {
+  const res = await fetch(`/api${BASE}/load-sheet`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(orders?.length ? { orders } : {}),
+  });
+  if (!res.ok) {
+    const isJson = res.headers.get('content-type')?.includes('application/json');
+    const err = isJson ? ((await res.json()) as { message?: string; details?: { field: string; message: string }[] }) : null;
+    throw new ApiError(err?.message ?? 'Could not make the load sheet. Please try again.', res.status, err?.details ?? []);
+  }
+  return res.blob();
+}
