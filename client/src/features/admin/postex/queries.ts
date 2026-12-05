@@ -23,3 +23,25 @@ export function usePostexSettings() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: POSTEX_KEY }),
   });
 }
+
+// Unmatched cities with suggested PostEx spellings (asks PostEx for its city list)
+export function useCitySuggestions(enabled: boolean) {
+  return useQuery({
+    queryKey: [...POSTEX_KEY, 'city-suggestions'],
+    queryFn: postexApi.citySuggestions,
+    enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+// Matching changes which cities can be booked, and the checkout's delivery checks
+export function usePostexCityMutation<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: POSTEX_KEY });
+      void queryClient.invalidateQueries({ queryKey: ['delivery'] });
+    },
+  });
+}

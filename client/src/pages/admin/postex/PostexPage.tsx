@@ -1,7 +1,14 @@
-import PostexAddressesCard from '../../../features/admin/postex/PostexAddressesCard';
-import PostexConnectionCard from '../../../features/admin/postex/PostexConnectionCard';
-import { usePostexCheck, usePostexStatus } from '../../../features/admin/postex/queries';
-import { ListSkeleton, PanelError } from '../../../features/admin/dashboard/DashboardPanel';
+import PostexAddressesCard from "../../../features/admin/postex/PostexAddressesCard";
+import PostexCitiesCard from "../../../features/admin/postex/PostexCitiesCard";
+import PostexConnectionCard from "../../../features/admin/postex/PostexConnectionCard";
+import {
+  usePostexCheck,
+  usePostexStatus,
+} from "../../../features/admin/postex/queries";
+import {
+  ListSkeleton,
+  PanelError,
+} from "../../../features/admin/dashboard/DashboardPanel";
 
 export default function PostexPage() {
   const status = usePostexStatus();
@@ -12,7 +19,8 @@ export default function PostexPage() {
       <header>
         <h1 className="text-2xl font-medium">PostEx</h1>
         <p className="mt-1 text-sm text-muted">
-          Book PostEx parcels from the order page, and let tracking and COD payments update by themselves. TCS and Leopards stay manual.
+          Book PostEx parcels from the order page, and let tracking and COD
+          payments update by themselves. TCS and Leopards stay manual.
         </p>
       </header>
 
@@ -22,21 +30,32 @@ export default function PostexPage() {
         </div>
       ) : status.isError ? (
         <div className="card">
-          <PanelError error={status.error} onRetry={() => void status.refetch()} />
+          <PanelError
+            error={status.error}
+            onRetry={() => void status.refetch()}
+          />
         </div>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <PostexConnectionCard
-            status={status.data.postex}
-            check={{ run: () => check.mutate(), pending: check.isPending, result: check.data, error: check.error }}
-          />
-          <PostexAddressesCard
-            status={status.data.postex}
-            addresses={check.data?.addresses}
-            onCheck={() => check.mutate()}
-            checking={check.isPending}
-          />
-        </div>
+        <>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <PostexConnectionCard
+              status={status.data.postex}
+              check={{
+                run: () => check.mutate(),
+                pending: check.isPending,
+                result: check.data,
+                error: check.error,
+              }}
+            />
+            <PostexAddressesCard
+              status={status.data.postex}
+              addresses={check.data?.addresses}
+              onCheck={() => check.mutate()}
+              checking={check.isPending}
+            />
+          </div>
+          <PostexCitiesCard status={status.data.postex} />
+        </>
       )}
     </div>
   );
