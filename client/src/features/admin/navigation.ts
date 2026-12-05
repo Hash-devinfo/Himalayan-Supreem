@@ -9,6 +9,7 @@ import {
   History,
   LayoutDashboard,
   Package,
+    PackageCheck,
   Settings,
   ShoppingBag,
   Star,
@@ -138,6 +139,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         path: "delivery",
         icon: Truck,
         description: "Zones, cities and delivery charges",
+      },
+            {
+        label: "PostEx",
+        path: "postex",
+        icon: PackageCheck,
+        description: "PostEx bookings, tracking and COD payments",
       },
       {
         label: "Notifications",

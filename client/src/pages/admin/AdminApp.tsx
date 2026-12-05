@@ -33,6 +33,7 @@ import CertificateFormPage from "./certificates/CertificateFormPage";
 import NewOrderPage from "./orders/NewOrderPage";
 import CodPendingPage from "./cod/CodPendingPage";
 import AuditLogPage from "./audit/AuditLogPage";
+import PostexPage from "./postex/PostexPage";
 
 // Paths here are relative to /admin
 export default function AdminApp() {
@@ -59,6 +60,7 @@ export default function AdminApp() {
             <Route path="orders/new" element={<NewOrderPage />} />
             <Route path="cod" element={<CodPendingPage />} />
             <Route path="audit" element={<AuditLogPage />} />
+            <Route path="postex" element={<PostexPage />} />
             <Route path="orders/:orderNumber" element={<OrderDetailPage />} />
             {/* Customers */}
             <Route path="customers" element={<CustomersListPage />} />
