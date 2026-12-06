@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { productsApi, storeApi, type ProductListQuery } from '../../api/storefront';
 import { cartApi } from '../../api/cart';
 import { pagesApi } from '../../api/pages';
+import { deliveryApi, type DeliveryQuoteInput } from '../../api/delivery';
+import { checkoutApi, type CheckoutInput } from '../../api/checkout';
 
 export const STORE_INFO_KEY = ['storefront', 'store'] as const;
 export const STORE_CATEGORIES_KEY = ['storefront', 'categories'] as const;
@@ -126,5 +128,34 @@ export function useCartAction() {
       }
     },
     onSuccess: (cart) => queryClient.setQueryData(CART_KEY, cart),
+  });
+}
+
+// ── Checkout ──────────────────────────────────────────
+
+export function useCheckoutCities() {
+  return useQuery({
+    queryKey: ['storefront', 'cities'],
+    queryFn: () => deliveryApi.publicCities().then((r) => r.cities),
+    staleTime: 10 * 60_000,
+  });
+}
+
+// Delivery charge and estimate for the cart's items to the chosen city
+export function useDeliveryQuote(input: DeliveryQuoteInput | null) {
+  return useQuery({
+    queryKey: ['storefront', 'quote', input],
+    queryFn: () => deliveryApi.quote(input!).then((r) => r.quote),
+    enabled: input !== null,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function usePlaceOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CheckoutInput) => checkoutApi.placeOrder(input).then((r) => r.order),
+    // The cart became an order; the server has cleared it
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CART_KEY }),
   });
 }

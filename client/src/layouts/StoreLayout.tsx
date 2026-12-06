@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration } from 'react-router';
 import AnnouncementBar from '../features/storefront/layout/AnnouncementBar';
 import StoreHeader from '../features/storefront/layout/StoreHeader';
 import StoreFooter from '../features/storefront/layout/StoreFooter';
@@ -24,6 +24,8 @@ export default function StoreLayout() {
       <StoreFooter />
       <WhatsAppButton />
       <Toaster />
+      {/* New pages open at the top; Back returns to where you were */}
+      <ScrollRestoration />
     </div>
   );
 }
