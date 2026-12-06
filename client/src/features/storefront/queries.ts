@@ -194,3 +194,14 @@ export function useSubmitReviews() {
     mutationFn: (body: ReviewAccess & { reviews: NewReview[] }) => storeReviewsApi.submit(body),
   });
 }
+
+// ── Policy pages ──────────────────────────────────────
+
+export function useStorePage(slug: string | undefined) {
+  return useQuery({
+    queryKey: ['storefront', 'page', slug],
+    queryFn: () => pagesApi.get(slug!).then((r) => r.page),
+    enabled: Boolean(slug),
+    staleTime: FIVE_MINUTES,
+  });
+}
