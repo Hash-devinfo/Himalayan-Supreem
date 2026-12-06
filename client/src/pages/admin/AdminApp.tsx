@@ -8,6 +8,7 @@ import AdminLoginPage from "./AdminLoginPage";
 import ForgotPasswordPage from "./ForgotPasswordPage";
 import ResetPasswordPage from "./ResetPasswordPage";
 import Toaster from "../../components/ui/Toaster";
+const HomePageContentPage = lazy(() => import("./storefront/HomePageContentPage"));
 
 // Each section is loaded only when it is first opened, so the admin starts faster.
 const AdminDashboardPage = lazy(() => import("./AdminDashboardPage"));
@@ -159,6 +160,7 @@ export default function AdminApp() {
                 <Route path="reports/:report" element={<ReportsPage />} />
                 {/* Settings */}
                 <Route path="settings" element={<SettingsPage />} />
+                <Route path="storefront" element={<HomePageContentPage />} />
                 {/* Policy pages */}
                 <Route path="pages" element={<PolicyPagesPage />} />
                 <Route path="pages/:slug" element={<PolicyPageEditPage />} />

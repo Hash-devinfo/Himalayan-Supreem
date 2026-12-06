@@ -7,9 +7,10 @@ import {
   FileBadge,
   FolderTree,
   History,
+  House,
   LayoutDashboard,
   Package,
-    PackageCheck,
+  PackageCheck,
   Settings,
   ShoppingBag,
   Star,
@@ -135,12 +136,19 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "Store",
     items: [
       {
+        label: "Home page",
+        path: "storefront",
+        icon: House,
+        description:
+          "Banner, trust strip, story, questions and featured products",
+      },
+      {
         label: "Delivery",
         path: "delivery",
         icon: Truck,
         description: "Zones, cities and delivery charges",
       },
-            {
+      {
         label: "PostEx",
         path: "postex",
         icon: PackageCheck,
