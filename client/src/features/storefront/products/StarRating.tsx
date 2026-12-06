@@ -1,7 +1,17 @@
 import { Star } from 'lucide-react';
 
 // Five stars filled to the average, with the number of reviews. Hidden when there are none.
-export default function StarRating({ value, count, size = 'sm' }: { value: number; count: number; size?: 'sm' | 'md' }) {
+export default function StarRating({
+  value,
+  count,
+  size = 'sm',
+  single = false,
+}: {
+  value: number;
+  count: number;
+  size?: 'sm' | 'md';
+  single?: boolean; // one review's own rating: no count shown
+}) {
   if (count === 0) return null;
   const icon = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
   return (
@@ -14,8 +24,14 @@ export default function StarRating({ value, count, size = 'sm' }: { value: numbe
           {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={`${icon} shrink-0 fill-current`} />)}
         </span>
       </span>
-      <span aria-hidden="true">({count})</span>
-      <span className="sr-only">Rated {value.toFixed(1)} out of 5 from {count} reviews</span>
+      {single ? (
+        <span className="sr-only">Rated {value} out of 5</span>
+      ) : (
+        <>
+          <span aria-hidden="true">({count})</span>
+          <span className="sr-only">Rated {value.toFixed(1)} out of 5 from {count} reviews</span>
+        </>
+      )}
     </span>
   );
 }

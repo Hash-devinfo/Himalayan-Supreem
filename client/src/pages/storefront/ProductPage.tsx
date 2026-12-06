@@ -10,6 +10,7 @@ import BuyBox from '../../features/storefront/product/BuyBox';
 import ProductDetails from '../../features/storefront/product/ProductDetails';
 import CertificateList from '../../features/storefront/product/CertificateViewer';
 import ProductGrid from '../../features/storefront/products/ProductGrid';
+import ProductReviews from '../../features/storefront/reviews/ProductReviews';
 import NotFoundPage from './NotFoundPage';
 
 export default function ProductPage() {
@@ -63,6 +64,7 @@ export default function ProductPage() {
         <div className="space-y-12">
           <ProductDetails product={product} />
           <CertificateList certificates={product.certificates} />
+          <ProductReviews slug={product.slug} />
         </div>
         {product.claims.length > 0 && (
           <aside aria-labelledby="claims-heading" className="h-fit rounded-3xl bg-sage-soft p-6">

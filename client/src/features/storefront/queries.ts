@@ -5,6 +5,7 @@ import { pagesApi } from '../../api/pages';
 import { deliveryApi, type DeliveryQuoteInput } from '../../api/delivery';
 import { checkoutApi, type CheckoutInput } from '../../api/checkout';
 import { orderTrackingApi, type OrderCheck } from '../../api/orderTracking';
+import { storeReviewsApi, type NewReview, type ReviewAccess } from '../../api/storeReviews';
 
 export const STORE_INFO_KEY = ['storefront', 'store'] as const;
 export const STORE_CATEGORIES_KEY = ['storefront', 'categories'] as const;
@@ -170,5 +171,26 @@ export function useOrderLookup() {
 export function useRequestCancellation() {
   return useMutation({
     mutationFn: (body: OrderCheck & { reason?: string }) => orderTrackingApi.requestCancellation(body),
+  });
+}
+
+// ── Reviews ───────────────────────────────────────────
+
+export function useProductReviews(slug: string | undefined, page: number) {
+  return useQuery({
+    queryKey: ['storefront', 'reviews', slug, page],
+    queryFn: () => storeReviewsApi.forProduct(slug!, page),
+    enabled: Boolean(slug),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useReviewOptions() {
+  return useMutation({ mutationFn: (access: ReviewAccess) => storeReviewsApi.options(access) });
+}
+
+export function useSubmitReviews() {
+  return useMutation({
+    mutationFn: (body: ReviewAccess & { reviews: NewReview[] }) => storeReviewsApi.submit(body),
   });
 }
