@@ -50,4 +50,9 @@ type CartResponse = { success: true; cart: CartView };
 export const cartApi = {
   get: () => api.get<CartResponse>('/cart'),
   addItem: (variantId: string, quantity: number) => api.post<CartResponse>('/cart/items', { variantId, quantity }),
+  updateItem: (variantId: string, quantity: number) =>
+    api.patch<CartResponse>(`/cart/items/${encodeURIComponent(variantId)}`, { quantity }),
+  removeItem: (variantId: string) => api.delete<CartResponse>(`/cart/items/${encodeURIComponent(variantId)}`),
+  applyPromoCode: (code: string) => api.post<CartResponse>('/cart/promo-code', { code }),
+  removePromoCode: () => api.delete<CartResponse>('/cart/promo-code'),
 };

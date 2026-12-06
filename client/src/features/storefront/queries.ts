@@ -100,3 +100,31 @@ export function useAddToCart() {
     onSuccess: (cart) => queryClient.setQueryData(CART_KEY, cart),
   });
 }
+
+// ── Cart page ─────────────────────────────────────────
+
+type CartAction =
+  | { type: 'quantity'; variantId: string; quantity: number }
+  | { type: 'remove'; variantId: string }
+  | { type: 'applyCode'; code: string }
+  | { type: 'removeCode' };
+
+// Every cart change returns the whole new cart, which replaces the cached one
+export function useCartAction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: CartAction) => {
+      switch (action.type) {
+        case 'quantity':
+          return cartApi.updateItem(action.variantId, action.quantity).then((r) => r.cart);
+        case 'remove':
+          return cartApi.removeItem(action.variantId).then((r) => r.cart);
+        case 'applyCode':
+          return cartApi.applyPromoCode(action.code).then((r) => r.cart);
+        case 'removeCode':
+          return cartApi.removePromoCode().then((r) => r.cart);
+      }
+    },
+    onSuccess: (cart) => queryClient.setQueryData(CART_KEY, cart),
+  });
+}

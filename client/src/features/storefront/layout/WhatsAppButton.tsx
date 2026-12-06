@@ -5,7 +5,9 @@ import { useStoreInfo } from '../queries';
 // Floating chat button, shown only when the store has a WhatsApp number in Settings
 export default function WhatsAppButton() {
   const { data: store } = useStoreInfo();
-  const onProductPage = useLocation().pathname.startsWith('/products/'); // phone add-to-cart bar sits at the bottom there
+  const { pathname } = useLocation();
+  // On these pages phones have a bar fixed to the bottom (add to cart / checkout)
+  const onProductPage = pathname.startsWith('/products/') || pathname === '/cart';
   if (!store?.whatsappLink) return null;
 
   return (
