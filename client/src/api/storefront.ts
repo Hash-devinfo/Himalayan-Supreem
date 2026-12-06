@@ -32,8 +32,29 @@ export interface PublicCategory {
   productCount: number; // published products
 }
 
+// GET /api/store/home: only the parts the admin filled in
+export type TrustIcon = 'cod' | 'delivery' | 'certificate' | 'whatsapp' | 'quality' | 'support';
+
+export interface StoreHome {
+  announcement?: string;
+  hero?: {
+    headline?: string;
+    subtext?: string;
+    primaryButtonText?: string;
+    primaryButtonLink?: string;
+    secondaryButtonText?: string;
+    secondaryButtonLink?: string;
+    image?: StoreImage;
+  };
+  trustItems?: { icon: TrustIcon; title: string; text?: string }[];
+  about?: { title?: string; body?: string };
+  faqs?: { question: string; answer: string }[];
+  socialLinks?: Partial<Record<'facebook' | 'instagram' | 'tiktok' | 'youtube', string>>;
+}
+
 export const storeApi = {
   info: () => api.get<{ success: true; store: StoreInfo }>('/store'),
+  home: () => api.get<{ success: true; home: StoreHome }>('/store/home'),
   categories: () => api.get<{ success: true; categories: PublicCategory[] }>('/categories'),
 };
 

@@ -4,6 +4,7 @@ import { STORE_NAME } from '../../../lib/store';
 import { useStoreCategories, useStoreInfo, useStorePages } from '../queries';
 
 const heading = 'text-xs font-semibold uppercase tracking-wider text-muted';
+const SOCIAL_NAMES = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' } as const;
 const link = 'text-sm text-ink/85 transition-colors hover:text-sage';
 
 export default function StoreFooter() {
@@ -11,6 +12,7 @@ export default function StoreFooter() {
   const { data: categories = [] } = useStoreCategories();
   const { data: pages = [] } = useStorePages();
   const name = store?.name || STORE_NAME;
+  const socials = Object.entries(store?.socialLinks ?? {}).filter((entry): entry is [keyof typeof SOCIAL_NAMES, string] => Boolean(entry[1]));
   const hasContact = Boolean(store?.whatsappLink || store?.email || store?.supportHours);
 
   return (
@@ -42,7 +44,22 @@ export default function StoreFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 md:px-6 lg:grid-cols-4">
         <div>
           <p className="text-lg font-semibold tracking-tight">{name}</p>
-          {/* PLACEHOLDER: a one-line description of the store, written by the business */}
+          {socials.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Follow us">
+              {socials.map(([key, url]) => (
+                <li key={key}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex rounded-full border border-line px-3 py-1.5 text-xs font-medium transition-colors hover:border-ink"
+                  >
+                    {SOCIAL_NAMES[key]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div>

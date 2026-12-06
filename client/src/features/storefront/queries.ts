@@ -23,6 +23,15 @@ export function useStoreInfo() {
   });
 }
 
+// Home page content (banner, trust strip, about, questions)
+export function useStoreHome() {
+  return useQuery({
+    queryKey: ['storefront', 'home'],
+    queryFn: () => storeApi.home().then((r) => r.home),
+    staleTime: FIVE_MINUTES,
+  });
+}
+
 // Active categories, in the admin's order. New categories appear in the menu by themselves.
 export function useStoreCategories() {
   return useQuery({
