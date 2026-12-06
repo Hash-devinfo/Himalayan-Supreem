@@ -194,6 +194,15 @@ export function useProductReviews(slug: string | undefined, page: number) {
   });
 }
 
+export function useLatestReviews() {
+  return useQuery({
+    queryKey: ['storefront', 'reviews', 'latest'],
+    queryFn: () => storeReviewsApi.latest(6).then((r) => r.reviews),
+    staleTime: FIVE_MINUTES,
+    retry: false, // the home page works without them
+  });
+}
+
 export function useReviewOptions() {
   return useMutation({ mutationFn: (access: ReviewAccess) => storeReviewsApi.options(access) });
 }

@@ -4,10 +4,12 @@ import StoreHeader from '../features/storefront/layout/StoreHeader';
 import StoreFooter from '../features/storefront/layout/StoreFooter';
 import WhatsAppButton from '../features/storefront/layout/WhatsAppButton';
 import Toaster from '../components/ui/Toaster';
+import { usePageViews } from '../hooks/usePageViews';
 
 // Storefront shell: top bar, header, page, footer, WhatsApp button.
 // Pages set their own width, so the home page can use full-width sections.
 export default function StoreLayout() {
+  usePageViews();
   return (
     <div className="flex min-h-screen flex-col">
       <a

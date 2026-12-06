@@ -11,6 +11,7 @@ import { moderateReviewSchema } from './reviewAdmin.validation.js';
 export const reviewPublicRoutes = Router();
 
 reviewPublicRoutes.get('/products/:slug', reviewController.forProduct);
+reviewPublicRoutes.get('/latest', reviewController.latest);
 reviewPublicRoutes.post('/order', reviewLimiter, validateBody(reviewAccessSchema), reviewController.options);
 reviewPublicRoutes.post('/', reviewLimiter, validateBody(submitReviewsSchema), reviewController.submit);
 

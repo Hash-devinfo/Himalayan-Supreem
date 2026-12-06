@@ -8,6 +8,7 @@ import CategoryTiles from '../../features/storefront/home/CategoryTiles';
 import ProductRow from '../../features/storefront/home/ProductRow';
 import AboutSection from '../../features/storefront/home/AboutSection';
 import FaqSection from '../../features/storefront/home/FaqSection';
+import LatestReviews from '../../features/storefront/home/LatestReviews';
 
 // Built from Admin → Home page. Every section is hidden until it has content.
 export default function HomePage() {
@@ -38,6 +39,7 @@ export default function HomePage() {
       <CategoryTiles categories={categories} />
       <ProductRow id="featured-heading" title="Featured" query={{ featured: true, sort: 'featured', limit: 8 }} link={{ to: '/shop?sort=featured', label: 'See all' }} />
       <ProductRow id="best-heading" title="Best sellers" query={{ sort: 'best_selling', inStock: true, limit: 4 }} link={{ to: '/shop?sort=best_selling', label: 'See all' }} />
+      <LatestReviews />
       {home?.about && <AboutSection about={home.about} />}
       <FaqSection faqs={home?.faqs ?? []} />
     </div>

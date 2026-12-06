@@ -43,7 +43,10 @@ export const productReviewsQuerySchema = z.object({
   ...paginationQuery,
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
-
+// Home page: newest published reviews across all products
+export const latestReviewsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(12).default(6),
+});
 export type ReviewAccessInput = z.infer<typeof reviewAccessSchema>;
 export type SubmitReviewsInput = z.infer<typeof submitReviewsSchema>;
 export type ProductReviewsQuery = z.infer<typeof productReviewsQuerySchema>;

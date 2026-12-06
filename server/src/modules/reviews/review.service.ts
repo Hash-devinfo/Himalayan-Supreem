@@ -163,3 +163,31 @@ export async function listProductReviews(slug: string, query: ProductReviewsQuer
     totalPages: Math.ceil(total / query.limit),
   };
 }
+
+
+// ── Home page: newest published reviews across all products ──
+
+export async function listLatestReviews(limit: number) {
+  const reviews = await Review.find({ status: 'published' })
+    .sort({ createdAt: -1 })
+    .limit(limit * 2) // a few extra, in case some products are no longer on sale
+    .select('displayName rating title body variantLabel createdAt product')
+    .populate<{ product: { name: string; slug: string; status: string } | null }>('product', 'name slug status')
+    .lean();
+
+  return {
+    reviews: reviews
+      .filter((r) => r.product && r.product.status === 'published')
+      .slice(0, limit)
+      .map((r) => ({
+        displayName: r.displayName,
+        rating: r.rating,
+        title: r.title,
+        body: r.body,
+        variantLabel: r.variantLabel,
+        date: formatPktDate(r.createdAt),
+        verifiedPurchase: true, // every review comes from a delivered order
+        product: { name: r.product!.name, slug: r.product!.slug },
+      })),
+  };
+}

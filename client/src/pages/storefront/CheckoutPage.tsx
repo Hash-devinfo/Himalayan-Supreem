@@ -7,6 +7,7 @@ import Skeleton from '../../components/ui/Skeleton';
 import { formatRs } from '../../lib/format';
 import { PROVINCES } from '../../lib/pakistan';
 import { STORE_NAME } from '../../lib/store';
+import { trackCheckoutStart, visitSource } from '../../lib/analytics';
 import {
   useCart,
   useCheckoutCities,
@@ -53,6 +54,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     document.title = `Checkout – ${STORE_NAME}`;
+    trackCheckoutStart();
   }, []);
 
   useEffect(() => saveDraft(values), [values]);
@@ -88,7 +90,7 @@ export default function CheckoutPage() {
     if (!cart) return;
 
     const snapshot = { cart, quote: quote.data };
-    placeOrder.mutate(toCheckoutInput(values), {
+    placeOrder.mutate({ ...toCheckoutInput(values), source: visitSource() }, {
       onSuccess: (order) => {
         clearDraft();
         const state: OrderPlacedState = {
