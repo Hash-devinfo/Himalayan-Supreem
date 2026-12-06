@@ -6,6 +6,7 @@ import ProductPage from './pages/storefront/ProductPage';
 import CartPage from './pages/storefront/CartPage';
 import CheckoutPage from './pages/storefront/CheckoutPage';
 import OrderConfirmedPage from './pages/storefront/OrderConfirmedPage';
+import TrackOrderPage from './pages/storefront/TrackOrderPage';
 import NotFoundPage from './pages/storefront/NotFoundPage';
 import { LazyAdminApp } from './pages/admin/LazyAdmin';
 
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: 'cart', element: <CartPage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'order/placed', element: <OrderConfirmedPage /> },
+      { path: 'track-order', element: <TrackOrderPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

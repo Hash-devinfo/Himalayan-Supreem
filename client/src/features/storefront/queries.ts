@@ -4,6 +4,7 @@ import { cartApi } from '../../api/cart';
 import { pagesApi } from '../../api/pages';
 import { deliveryApi, type DeliveryQuoteInput } from '../../api/delivery';
 import { checkoutApi, type CheckoutInput } from '../../api/checkout';
+import { orderTrackingApi, type OrderCheck } from '../../api/orderTracking';
 
 export const STORE_INFO_KEY = ['storefront', 'store'] as const;
 export const STORE_CATEGORIES_KEY = ['storefront', 'categories'] as const;
@@ -157,5 +158,17 @@ export function usePlaceOrder() {
     mutationFn: (input: CheckoutInput) => checkoutApi.placeOrder(input).then((r) => r.order),
     // The cart became an order; the server has cleared it
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CART_KEY }),
+  });
+}
+
+// ── Order tracking ────────────────────────────────────
+
+export function useOrderLookup() {
+  return useMutation({ mutationFn: (check: OrderCheck) => orderTrackingApi.lookup(check).then((r) => r.order) });
+}
+
+export function useRequestCancellation() {
+  return useMutation({
+    mutationFn: (body: OrderCheck & { reason?: string }) => orderTrackingApi.requestCancellation(body),
   });
 }
