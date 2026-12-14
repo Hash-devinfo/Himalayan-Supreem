@@ -35,6 +35,8 @@ import { promotionAdminRoutes } from './modules/promotions/promotion.routes.js';
 import { postexAdminRoutes } from './modules/integrations/postex/postex.routes.js';
 import { certificateAdminRoutes, certificatePublicRoutes } from './modules/certificates/certificate.routes.js';
 import { auditAdminRoutes } from './modules/audit/audit.routes.js';
+import { jobRoutes } from './jobs/jobs.routes.js';
+import { serverlessReady } from './middleware/serverlessReady.js';
 
 
 
@@ -53,12 +55,19 @@ app.disable("x-powered-by");
 // 1. Security and parsing (run on every request)
 app.use(helmet());
 app.use(cors({ origin: env.clientUrls, credentials: true }));
+// On Vercel: connect to the database (once per instance) before handling the request
+if (env.isVercel) {
+  app.use(serverlessReady);
+}
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
 if (!env.isProduction) {
   app.use(morgan("dev"));
 }
+
+// Scheduled jobs (Vercel Cron Jobs, protected by CRON_SECRET): before the rate limit
+app.use('/api/jobs', jobRoutes);
 
 // 2. Rate limit for all API routes
 app.use("/api", apiLimiter);

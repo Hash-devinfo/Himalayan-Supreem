@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build && mkdir -p public",
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "crons": [
+    { "path": "/api/jobs/daily", "schedule": "5 19 * * *" },
+    { "path": "/api/jobs/postex-payments", "schedule": "40 1 * * *" },
+    { "path": "/api/jobs/postex-tracking", "schedule": "20 4 * * *" }
+  ]
+}

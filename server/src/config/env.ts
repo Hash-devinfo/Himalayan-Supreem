@@ -68,6 +68,10 @@ const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "1d",
   smtp: smtpSettings(),
   cloudinary: cloudinarySettings(),
+  // Running on Vercel (set by Vercel itself): no app.listen, no in-process timers
+  isVercel: process.env.VERCEL === "1",
+  // Scheduled jobs on Vercel call /api/jobs/... with "Authorization: Bearer <CRON_SECRET>"
+  cronSecret: process.env.CRON_SECRET?.trim() || null,
 } as const;
 
 export default env;

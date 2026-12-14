@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
@@ -24,11 +25,14 @@ function resetLink(token: string): string {
   return `${env.clientUrls[0] ?? ''}/admin/reset-password?token=${token}`;
 }
 
-// Never waits for the email server and never throws: failures are written to the audit log
+// Never waits for the email server and never throws: failures are written to the audit log.
+// On Vercel, waitUntil keeps the function running until the email is sent.
 function sendInBackground(adminId: string, kind: string, message: { to: string; subject: string; text: string }, ip?: string) {
-  void sendEmail(message).catch((error: unknown) =>
-    recordAudit({ admin: adminId, action: 'admin.email_failed', entityType: 'Admin', entityId: adminId, after: { kind, error: describeEmailError(error) }, ip }).catch(
-      () => undefined
+  waitUntil(
+    sendEmail(message).catch((error: unknown) =>
+      recordAudit({ admin: adminId, action: 'admin.email_failed', entityType: 'Admin', entityId: adminId, after: { kind, error: describeEmailError(error) }, ip }).catch(
+        () => undefined
+      )
     )
   );
 }

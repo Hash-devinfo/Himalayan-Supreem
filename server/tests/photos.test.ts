@@ -99,10 +99,10 @@ describe('Product photos (admin)', () => {
     expect(noFile.body.message).toMatch(/Choose a photo/);
   });
 
-  it('a photo over 5 MB is refused', async () => {
+  it('a photo over 4 MB is refused', async () => {
     const agent = await loggedIn();
     const { product } = await createStore();
-    const big = Buffer.concat([JPEG, Buffer.alloc(5 * 1024 * 1024)]);
+    const big = Buffer.concat([JPEG, Buffer.alloc(4 * 1024 * 1024)]);
     const res = await upload(agent, product.id, big);
     expect(res.status).toBe(413);
     expect(res.body.message).toMatch(/too big/);

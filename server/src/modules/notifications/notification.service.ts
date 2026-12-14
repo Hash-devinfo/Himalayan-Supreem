@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import mongoose, { type Types } from 'mongoose';
 import NotificationLog from '../../models/NotificationLog.js';
 import Order from '../../models/Order.js';
@@ -56,10 +57,13 @@ export async function sendOrderEmail(orderId: Types.ObjectId | string, template:
 
 // Called AFTER an order change has been saved. It never waits and never throws, so a slow or
 // broken email server can never slow down, fail or undo the order itself.
+// On Vercel, waitUntil keeps the function running until the email is sent (elsewhere it does nothing).
 export function notifyOrder(orderId: Types.ObjectId | string, template: NotificationTemplate): void {
-  sendOrderEmail(orderId, template).catch((error: unknown) => {
-    console.error(`Notification "${template}" for order ${String(orderId)} could not be prepared:`, error);
-  });
+  waitUntil(
+    sendOrderEmail(orderId, template).catch((error: unknown) => {
+      console.error(`Notification "${template}" for order ${String(orderId)} could not be prepared:`, error);
+    })
+  );
 }
 
 // ── For the admin ─────────────────────────────────────

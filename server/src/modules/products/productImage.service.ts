@@ -9,7 +9,7 @@ import { findProductOrThrow } from './product.service.js';
 
 // Product photos (requirements 4.1). The first photo is the main one, shown on product cards.
 export const MAX_PRODUCT_IMAGES = 8;
-export const MAX_PRODUCT_IMAGE_MB = 5;
+export const MAX_PRODUCT_IMAGE_MB = 4; // Vercel accepts at most 4.5 MB per request
 
 function imagesView(images: { url: string; thumbUrl?: string; publicId: string; alt: string; width?: number; height?: number }[]) {
   return images.map((i) => ({ publicId: i.publicId, url: i.url, thumbUrl: i.thumbUrl ?? i.url, alt: i.alt, width: i.width, height: i.height }));

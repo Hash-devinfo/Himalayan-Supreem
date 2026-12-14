@@ -11,7 +11,7 @@ import { deleteImage, uploadImage } from '../../providers/storage/cloudinary.js'
 import { assertPhoto } from '../media/imageFile.js';
 
 // One photo per category (shown on the category cards and the category page)
-export const MAX_CATEGORY_IMAGE_MB = 5;
+export const MAX_CATEGORY_IMAGE_MB = 4; // Vercel accepts at most 4.5 MB per request
 
 export interface PublicCategory {
   _id: string;
